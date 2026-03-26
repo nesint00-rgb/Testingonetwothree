@@ -1,0 +1,3 @@
+#!/bin/bash
+# Commands from Claude - just run "clnow" in Termux
+python hello2.py
