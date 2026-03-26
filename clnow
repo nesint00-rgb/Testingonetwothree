@@ -1,3 +1,9 @@
 #!/bin/bash
-# Commands from Claude - just run "clnow" in Termux
-python hello2.py
+# Gather device info and push report back to GitHub for Claude to review
+python gather_info.py
+cd ~/Testingonetwothree
+git add device_report.txt
+git commit -m "device report"
+git push
+echo ""
+echo "Done! Report sent to GitHub. Claude can now review it."
