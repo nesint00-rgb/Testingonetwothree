@@ -61,8 +61,12 @@ run("termux-volume 2>&1", "Volume Info (Termux:API)")
 run("termux-infrared-frequencies 2>&1", "IR Blaster (Termux:API)")
 run("termux-media-scan -r ~/storage 2>&1 || echo 'Storage not set up'", "Media Scan (Termux:API)")
 
-# --- Installed Android Apps (best effort) ---
-run("pm list packages 2>/dev/null | head -100 || echo 'Cannot list packages (needs ADB or root)'", "Installed Apps (first 100)")
+# --- Installed Android Apps (multiple methods) ---
+run("pm list packages -3 2>/dev/null | sort || echo 'pm list failed'", "User-Installed Apps (pm)")
+run("pm list packages 2>/dev/null | sort || echo 'pm list all failed'", "All Apps (pm)")
+run("ls /data/app/ 2>/dev/null | head -200 || echo 'Cannot access /data/app'", "Apps in /data/app")
+run("cmd package list packages -3 2>/dev/null | sort || echo 'cmd package failed'", "User Apps (cmd)")
+run("dumpsys package 2>/dev/null | grep 'Package \\[' | head -200 || echo 'dumpsys failed'", "Apps via dumpsys")
 
 # --- Save Report ---
 report_text = "\n".join(report)
