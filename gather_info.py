@@ -50,15 +50,16 @@ run("ls -la ~/storage/shared/ 2>/dev/null || echo 'Not available'", "Shared Stor
 run("ls -la ~/storage/downloads/ 2>/dev/null || echo 'Not available'", "Downloads Folder")
 run("ls -la ~/storage/dcim/ 2>/dev/null || echo 'Not available'", "Camera/DCIM Folder")
 
-# --- Termux:API (if installed) ---
-run("which termux-battery-status && termux-battery-status 2>/dev/null || echo 'Termux:API not installed'", "Battery Status (Termux:API)")
-run("which termux-wifi-connectioninfo && termux-wifi-connectioninfo 2>/dev/null || echo 'Termux:API not installed'", "WiFi Info (Termux:API)")
-run("which termux-telephony-deviceinfo && termux-telephony-deviceinfo 2>/dev/null || echo 'N/A'", "Telephony Info (Termux:API)")
-run("which termux-contact-list && echo 'Contacts API available' || echo 'Not available'", "Contacts API")
-run("which termux-sms-list && echo 'SMS API available' || echo 'Not available'", "SMS API")
-run("which termux-location && echo 'Location API available' || echo 'Not available'", "Location API")
-run("which termux-camera-photo && echo 'Camera API available' || echo 'Not available'", "Camera API")
-run("which termux-sensor && echo 'Sensor API available' || echo 'Not available'", "Sensor API")
+# --- Termux:API (run commands directly) ---
+run("termux-battery-status 2>&1", "Battery Status (Termux:API)")
+run("termux-wifi-connectioninfo 2>&1", "WiFi Info (Termux:API)")
+run("termux-telephony-deviceinfo 2>&1", "Telephony Info (Termux:API)")
+run("termux-sensor -l 2>&1", "Available Sensors (Termux:API)")
+run("termux-audio-info 2>&1", "Audio Info (Termux:API)")
+run("termux-brightness 2>&1", "Brightness (Termux:API)")
+run("termux-volume 2>&1", "Volume Info (Termux:API)")
+run("termux-infrared-frequencies 2>&1", "IR Blaster (Termux:API)")
+run("termux-media-scan -r ~/storage 2>&1 || echo 'Storage not set up'", "Media Scan (Termux:API)")
 
 # --- Installed Android Apps (best effort) ---
 run("pm list packages 2>/dev/null | head -100 || echo 'Cannot list packages (needs ADB or root)'", "Installed Apps (first 100)")
