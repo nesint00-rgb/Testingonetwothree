@@ -62,15 +62,15 @@ Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid
 ## Memory Info
 ============================================================
 MemTotal:        7539600 kB
-MemFree:          262572 kB
-MemAvailable:    1842132 kB
-Buffers:            2856 kB
-Cached:          1948188 kB
-SwapCached:        31868 kB
-Active:          2251584 kB
-Inactive:        1367828 kB
-Active(anon):    2016168 kB
-Inactive(anon):   510756 kB
+MemFree:          221444 kB
+MemAvailable:    2067468 kB
+Buffers:            2304 kB
+Cached:          2197156 kB
+SwapCached:        34560 kB
+Active:          1914760 kB
+Inactive:        1497064 kB
+Active(anon):    1555756 kB
+Inactive(anon):   521476 kB
 
 ============================================================
 ## Disk Usage
@@ -103,8 +103,8 @@ lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
         inet 127.0.0.1  netmask 255.0.0.0
         unspec 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00  txqueuelen 1000  (UNSPEC)
 
-rmnet_data0: flags=65<UP,RUNNING>  mtu 1436
-        inet 192.0.0.2  netmask 255.255.255.224
+wlan0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.12.141  netmask 255.255.255.0  broadcast 192.168.12.255
         unspec 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00  txqueuelen 1000  (UNSPEC)
 
 ============================================================
@@ -127,32 +127,32 @@ rmnet_data0: flags=65<UP,RUNNING>  mtu 1436
 ============================================================
 Listing...
 apt/now 2.8.1-1 aarch64 [installed,upgradable to: 2.8.1-2]
-bash/now 5.2.37-2 aarch64 [installed,upgradable to: 5.3.3-1]
+bash/now 5.2.37-2 aarch64 [installed,upgradable to: 5.3.9]
 bzip2/now 1.0.8-6 aarch64 [installed,upgradable to: 1.0.8-8]
-ca-certificates/now 1:2025.02.25 all [installed,upgradable to: 1:2025.11.04]
-clang/stable,now 21.1.6 aarch64 [installed,automatic]
-command-not-found/now 2.4.0-68 aarch64 [installed,upgradable to: 3.2-6]
-coreutils/now 9.6-1 aarch64 [installed,upgradable to: 9.9]
-curl/now 8.12.1 aarch64 [installed,upgradable to: 8.17.0]
-dash/now 0.5.12 aarch64 [installed,upgradable to: 0.5.12-1]
+ca-certificates/now 1:2025.02.25 all [installed,upgradable to: 1:2025.12.02]
+clang/now 21.1.6 aarch64 [installed,upgradable to: 21.1.8-2]
+command-not-found/now 2.4.0-68 aarch64 [installed,upgradable to: 3.4.1-2]
+coreutils/now 9.6-1 aarch64 [installed,upgradable to: 9.10-1]
+curl/now 8.12.1 aarch64 [installed,upgradable to: 8.19.0]
+dash/now 0.5.12 aarch64 [installed,upgradable to: 0.5.12-2]
 debianutils/now 5.21 aarch64 [installed,upgradable to: 5.23.2-1]
-dialog/now 1.3-20240307-0 aarch64 [installed,upgradable to: 1.3-20240307-1]
+dialog/now 1.3-20240307-0 aarch64 [installed,upgradable to: 1.3-20260107-1]
 diffutils/now 3.11 aarch64 [installed,upgradable to: 3.12-2]
-dos2unix/now 7.5.2 aarch64 [installed,upgradable to: 7.5.2-1]
+dos2unix/now 7.5.2 aarch64 [installed,upgradable to: 7.5.4]
 dpkg/now 1.22.6-1 aarch64 [installed,upgradable to: 1.22.6-5]
-ed/now 1.21.1 aarch64 [installed,upgradable to: 1.22.3]
+ed/now 1.21.1 aarch64 [installed,upgradable to: 1.22.5]
 findutils/now 4.10.0 aarch64 [installed,upgradable to: 4.10.0-1]
-gawk/now 5.3.0 aarch64 [installed,upgradable to: 5.3.1-2]
+gawk/now 5.3.0 aarch64 [installed,upgradable to: 5.3.2]
 gdbm/stable,now 1.26-1 aarch64 [installed,automatic]
-git/stable,now 2.52.0 aarch64 [installed]
-glib/stable,now 2.86.2 aarch64 [installed,automatic]
-gpgv/now 2.4.5-3 aarch64 [installed,upgradable to: 2.5.11]
-grep/now 3.11 aarch64 [installed,upgradable to: 3.12-2]
+git/now 2.52.0 aarch64 [installed,upgradable to: 2.53.0]
+glib/now 2.86.2 aarch64 [installed,upgradable to: 2.88.0]
+gpgv/now 2.4.5-3 aarch64 [installed,upgradable to: 2.5.17]
+grep/now 3.11 aarch64 [installed,upgradable to: 3.12-3]
 gzip/now 1.13 aarch64 [installed,upgradable to: 1.14-1]
-inetutils/now 2.6 aarch64 [installed,upgradable to: 2.6-1]
-krb5/stable,now 1.22.1-1 aarch64 [installed,automatic]
+inetutils/now 2.6 aarch64 [installed,upgradable to: 2.7]
+krb5/now 1.22.1-1 aarch64 [installed,upgradable to: 1.22.2]
 ldns/stable,now 1.8.4-1 aarch64 [installed,automatic]
-less/now 668 aarch64 [installed,upgradable to: 685]
+less/now 668 aarch64 [installed,upgradable to: 692]
 libandroid-glob/now 0.6-2 aarch64 [installed,upgradable to: 0.6-3]
 libandroid-posix-semaphore/stable,now 0.1-4 aarch64 [installed,automatic]
 libandroid-selinux/now 14.0.0.11 aarch64 [installed,upgradable to: 14.0.0.11-1]
@@ -160,63 +160,63 @@ libandroid-support/now 29 aarch64 [installed,upgradable to: 29-1]
 libassuan/now 3.0.1-2 aarch64 [installed,upgradable to: 3.0.2-1]
 libbz2/now 1.0.8-6 aarch64 [installed,upgradable to: 1.0.8-8]
 libc++/now 27c aarch64 [installed,upgradable to: 29]
-libcap-ng/now 2:0.8.5 aarch64 [installed,upgradable to: 2:0.8.5-1]
-libcompiler-rt/stable,now 21.1.6 aarch64 [installed,automatic]
+libcap-ng/now 2:0.8.5 aarch64 [installed,upgradable to: 2:0.9.2]
+libcompiler-rt/now 21.1.6 aarch64 [installed,upgradable to: 21.1.8-2]
 libcrypt/stable,now 0.2-6 aarch64 [installed,automatic]
-libcurl/now 8.12.1 aarch64 [installed,upgradable to: 8.17.0]
+libcurl/now 8.12.1 aarch64 [installed,upgradable to: 8.19.0]
 libdb/stable,now 18.1.40-5 aarch64 [installed,automatic]
 libedit/stable,now 20240517-3.1-1 aarch64 [installed,automatic]
 libevent/now 2.1.12-2 aarch64 [installed,upgradable to: 2.1.12-3]
-libexpat/stable,now 2.7.3 aarch64 [installed,automatic]
+libexpat/now 2.7.3 aarch64 [installed,upgradable to: 2.7.5]
 libffi/stable,now 3.4.7-1 aarch64 [installed,automatic]
 libgcrypt/now 1.11.0 aarch64 [installed,upgradable to: 1.11.2-1]
 libgmp/now 6.3.0-1 aarch64 [installed,upgradable to: 6.3.0-2]
-libgnutls/now 3.8.9 aarch64 [installed,upgradable to: 3.8.10]
-libgpg-error/now 1.50 aarch64 [installed,upgradable to: 1.55-1]
+libgnutls/now 3.8.9 aarch64 [installed,upgradable to: 3.8.11]
+libgpg-error/now 1.50 aarch64 [installed,upgradable to: 1.58]
 libiconv/now 1.18 aarch64 [installed,upgradable to: 1.18-1]
-libicu/stable,now 78.1 aarch64 [installed,automatic]
+libicu/now 78.1 aarch64 [installed,upgradable to: 78.3]
 libidn2/now 2.3.7 aarch64 [installed,upgradable to: 2.3.8-1]
-libllvm/stable,now 21.1.6 aarch64 [installed,automatic]
+libllvm/now 21.1.6 aarch64 [installed,upgradable to: 21.1.8-2]
 liblz4/now 1.10.0 aarch64 [installed,upgradable to: 1.10.0-1]
-liblzma/now 5.8.0 aarch64 [installed,upgradable to: 5.8.1-1]
+liblzma/now 5.8.0 aarch64 [installed,upgradable to: 5.8.2]
 libmd/now 1.1.0 aarch64 [installed,upgradable to: 1.1.0-1]
 libmpfr/now 4.2.1 aarch64 [installed,upgradable to: 4.2.1-1]
-libnettle/now 3.10.1 aarch64 [installed,upgradable to: 3.10.2-1]
-libnghttp2/now 1.65.0 aarch64 [installed,upgradable to: 1.68.0]
-libnghttp3/now 1.8.0 aarch64 [installed,upgradable to: 1.13.1]
+libnettle/now 3.10.1 aarch64 [installed,upgradable to: 4.0+really3.10.2]
+libnghttp2/now 1.65.0 aarch64 [installed,upgradable to: 1.68.1]
+libnghttp3/now 1.8.0 aarch64 [installed,upgradable to: 1.15.0]
 libnpth/now 1.6-2 aarch64 [installed,upgradable to: 1.6-3]
 libresolv-wrapper/stable,now 1.1.7-6 aarch64 [installed,automatic]
-libsmartcols/now 2.40.2-3 aarch64 [installed,upgradable to: 2.41.2]
-libsqlite/stable,now 3.51.1 aarch64 [installed,automatic]
+libsmartcols/now 2.40.2-3 aarch64 [installed,upgradable to: 2.41.3]
+libsqlite/now 3.51.1 aarch64 [installed,upgradable to: 3.52.0-1]
 libssh2/now 1.11.1 aarch64 [installed,upgradable to: 1.11.1-1]
 libtirpc/now 1.3.6 aarch64 [installed,upgradable to: 1.3.7-1]
-libunbound/now 1.22.0 aarch64 [installed,upgradable to: 1.24.2]
+libunbound/now 1.22.0 aarch64 [installed,upgradable to: 1.24.2-2]
 libunistring/now 1.3 aarch64 [installed,upgradable to: 1.3-1]
-libxml2/stable,now 2.15.1-1 aarch64 [installed,automatic]
-lld/stable,now 21.1.6 aarch64 [installed,automatic]
-llvm/stable,now 21.1.6 aarch64 [installed,automatic]
-lsof/now 4.99.4 aarch64 [installed,upgradable to: 4.99.5-2]
+libxml2/now 2.15.1-1 aarch64 [installed,upgradable to: 2.15.2-2]
+lld/now 21.1.6 aarch64 [installed,upgradable to: 21.1.8-2]
+llvm/now 21.1.6 aarch64 [installed,upgradable to: 21.1.8-2]
+lsof/now 4.99.4 aarch64 [installed,upgradable to: 4.99.6]
 make/stable,now 4.4.1-1 aarch64 [installed,automatic]
-nano/now 8.3 aarch64 [installed,upgradable to: 8.7]
-ncurses-ui-libs/stable,now 6.5.20240831-3 aarch64 [installed,automatic]
-ncurses/stable,now 6.5.20240831-3 aarch64 [installed]
-ndk-sysroot/stable,now 29-1 aarch64 [installed,automatic]
+nano/now 8.3 aarch64 [installed,upgradable to: 8.7.1]
+ncurses-ui-libs/now 6.5.20240831-3 aarch64 [installed,upgradable to: 6.6.20260124+really6.5.20250830]
+ncurses/now 6.5.20240831-3 aarch64 [installed,upgradable to: 6.6.20260124+really6.5.20250830]
+ndk-sysroot/now 29-1 aarch64 [installed,upgradable to: 29-2]
 net-tools/now 2.10.0 aarch64 [installed,upgradable to: 2.10.0-1]
-openssh-sftp-server/stable,now 10.2p1 aarch64 [installed,automatic]
-openssh/stable,now 10.2p1 aarch64 [installed,automatic]
-openssl/now 1:3.4.1 aarch64 [installed,upgradable to: 1:3.6.0]
+openssh-sftp-server/now 10.2p1 aarch64 [installed,upgradable to: 10.2p1-1]
+openssh/now 10.2p1 aarch64 [installed,upgradable to: 10.2p1-1]
+openssl/now 1:3.4.1 aarch64 [installed,upgradable to: 1:3.6.1]
 patch/now 2.7.6-4 aarch64 [installed,upgradable to: 2.8-1]
 pcre2/now 10.45 aarch64 [installed,upgradable to: 10.47]
 pkg-config/stable,now 0.29.2-3 aarch64 [installed,automatic]
 procps/now 3.3.17-5 aarch64 [installed,upgradable to: 3.3.17-6]
 psmisc/now 23.7 aarch64 [installed,upgradable to: 23.7-1]
-python-ensurepip-wheels/stable,now 3.12.12 all [installed,automatic]
-python-pip/stable,now 25.3 all [installed,automatic]
-python/stable,now 3.12.12 aarch64 [installed]
+python-ensurepip-wheels/now 3.12.12 all [installed,upgradable to: 3.13.12-5]
+python-pip/now 25.3 all [installed,upgradable to: 26.0.1-1]
+python/now 3.12.12 aarch64 [installed,upgradable to: 3.13.12-5]
 readline/now 8.2.13 aarch64 [installed,upgradable to: 8.3.1-2]
 resolv-conf/stable,now 1.3 aarch64 [installed]
 sed/now 4.9-1 aarch64 [installed,upgradable to: 4.9-2]
-tar/now 1.35 aarch64 [installed,upgradable to: 1.35-1]
+tar/now 1.35 aarch64 [installed,upgradable to: 1.35-2]
 termux-am-socket/now 1.5.0 aarch64 [installed,upgradable to: 1.5.0-1]
 termux-am/now 0.8.0-1 all [installed,upgradable to: 0.8.0-2]
 termux-api/stable,now 0.59.1-1 aarch64 [installed]
@@ -227,44 +227,86 @@ termux-keyring/now 3.12-1 all [installed,upgradable to: 3.13]
 termux-licenses/stable,now 2.1 all [installed]
 termux-tools/now 1.45.0 aarch64 [installed,upgradable to: 1.46.0+really1.45.0-1]
 unzip/now 6.0-9 aarch64 [installed,upgradable to: 6.0-10]
-util-linux/now 2.40.2-3 aarch64 [installed,upgradable to: 2.41.2]
+util-linux/now 2.40.2-3 aarch64 [installed,upgradable to: 2.41.3]
 xxhash/now 0.8.3 aarch64 [installed,upgradable to: 0.8.3-1]
-xz-utils/now 5.8.0 aarch64 [installed,upgradable to: 5.8.1-1]
-zlib/now 1.3.1 aarch64 [installed,upgradable to: 1.3.1-1]
+xz-utils/now 5.8.0 aarch64 [installed,upgradable to: 5.8.2]
+zlib/now 1.3.1 aarch64 [installed,upgradable to: 1.3.2]
 zstd/now 1.5.7 aarch64 [installed,upgradable to: 1.5.7-1]
 
 ============================================================
 ## Accessible Storage Folders
 ============================================================
-Storage not set up. Run: termux-setup-storage
+dcim
+downloads
+movies
+music
+pictures
+shared
 
 ============================================================
 ## Home Directory Contents
 ============================================================
-total 30
-drwx------. 5 u0_a561 u0_a561 3452 Mar 26 15:40 .
+total 33
+drwx------. 6 u0_a561 u0_a561 3452 Mar 27 17:05 .
 drwxrwx--x. 4 u0_a561 u0_a561 3452 Mar 26 14:57 ..
 -rw-------. 1 u0_a561 u0_a561  128 Mar 26 15:24 .bashrc
--rw-------. 1 u0_a561 u0_a561   73 Mar 26 15:40 .git-credentials
+-rw-------. 1 u0_a561 u0_a561   73 Mar 27 17:05 .git-credentials
 -rw-------. 1 u0_a561 u0_a561  104 Mar 26 15:33 .gitconfig
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:07 .ssh
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 14:57 .termux
 drwx------. 3 u0_a561 u0_a561 3452 Mar 26 15:19 Testingonetwothree
+drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:47 storage
 
 ============================================================
 ## Shared Storage (if accessible)
 ============================================================
-Not available
+total 5019
+-rw-rw----. 1 u0_a285  media_rw  201075 Feb 17 20:42 Adobe Scan Nov 05, 2025.PDF
+drwxrws---. 2 u0_a285  media_rw    3452 Feb 17 23:03 Alarms
+drwxrws--x. 5 media_rw media_rw    3452 Jan 19 05:05 Android
+drwxrws---. 2 u0_a285  media_rw    3452 Feb 17 23:03 Audiobooks
+-rw-rw----. 1 u0_a285  media_rw 4822989 Feb 17 20:42 Custom GPT solution plan.PDF
+drwxrws---. 5 u0_a285  media_rw    3452 Mar  1 15:24 DCIM
+drwxrws---. 3 u0_a285  media_rw    3452 Feb 17 23:28 Documents
+drwxrws---. 3 u0_a285  media_rw    3452 Mar 26 14:27 Download
+drwxrws---. 5 u0_a285  media_rw    3452 Mar 10 14:10 Movies
+drwxrws---. 4 u0_a285  media_rw    3452 Feb 17 23:29 Music
+drwxrws---. 2 u0_a285  media_rw    3452 Mar  2 15:23 Notifications
+drwxrws---. 7 u0_a285  media_rw    3452 Mar 10 14:10 Pictures
+drwxrws---. 2 u0_a285  media_rw    3452 Feb 17 23:03 Podcasts
+drwxrws---. 2 u0_a285  media_rw    3452 Feb 17 23:03 Recordings
+drwxrws---. 2 u0_a285  media_rw    3452 Feb 17 23:03 Ringtones
+drwxrwsr-x. 3 media_rw media_rw    3452 Jan 19 05:05 Samsung
+drwxrws---. 3 u0_a285  media_rw    3452 Feb 17 23:28 SwiftBackup
+drwxrws---. 3 u0_a285  media_rw    3452 Feb 17 23:28 Tasker
+drwxrws---. 3 u0_a285  media_rw    3452 Feb 17 23:28 crosswords
+drwxrws---. 3 u0_a285  media_rw    3452 Feb 17 23:28 modules
+-rw-rw----. 1 u0_a285  media_rw   16784 Feb 17 20:42 multi_times_table-1.PDF
+-rw-rw----. 1 u0_a285  media_rw   16764 Feb 17 20:42 multi_times_table.PDF
 
 ============================================================
 ## Downloads Folder
 ============================================================
-Not available
+total 14652
+-rwxrwx---. 1 u0_a285 media_rw   202270 Mar 16 09:44 B&T_Deeper Bible Study Skills and Tools_Mazzie.pdf
+-rwxrwx---. 1 u0_a285 media_rw    22087 Mar 16 10:07 Carmen Major - Bible and Theology 13.docx
+-rwxrwx---. 1 u0_a285 media_rw    57485 Mar 16 10:00 Deeper Bible Study Skills and Tools-2.docx
+-rwxrwx---. 1 u0_a285 media_rw   205136 Mar 16 09:43 Deeper Bible Study Skills and Tools.pdf
+drwxrws---. 7 u0_a285 media_rw    53248 Feb 17 23:29 Download
+-rwxrwx---. 1 u0_a285 media_rw 12426276 Mar 26 14:27 F-Droid.apk
+-rwxrwx---. 1 u0_a285 media_rw   155086 Mar  5 04:40 Learning Party Hourly Schedule 25-26.pdf
+-rw-rw----. 1 u0_a285 media_rw   197010 Mar 16 10:14 Quasjale 13. Deeper Bible Study Skills and Tools-1.pdf
+-rwxrwx---. 1 u0_a285 media_rw   197010 Mar 16 10:06 Quasjale 13. Deeper Bible Study Skills and Tools.pdf
+-rwxrwx---. 1 u0_a285 media_rw   131305 Mar 16 10:07 Sean Bible & Theo Deeper Bible Study Skills and Tools.pdf
+-rw-rw----. 1 u0_a285 media_rw  1323877 Feb 18 04:45 VGA_pixel_art_S21_wallpaper.png
 
 ============================================================
 ## Camera/DCIM Folder
 ============================================================
-Not available
+total 11
+drwxrws---.  2 u0_a285 media_rw 3452 Mar 26 14:10 Camera
+drwxrws---. 11 u0_a285 media_rw 3452 Feb 17 23:39 DCIM
+drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
 
 ============================================================
 ## Battery Status (Termux:API)
