@@ -62,15 +62,15 @@ Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid
 ## Memory Info
 ============================================================
 MemTotal:        7539600 kB
-MemFree:          221444 kB
-MemAvailable:    2067468 kB
-Buffers:            2304 kB
-Cached:          2197156 kB
-SwapCached:        34560 kB
-Active:          1914760 kB
-Inactive:        1497064 kB
-Active(anon):    1555756 kB
-Inactive(anon):   521476 kB
+MemFree:          215728 kB
+MemAvailable:    1995424 kB
+Buffers:            3380 kB
+Cached:          2114016 kB
+SwapCached:        34868 kB
+Active:          2038912 kB
+Inactive:        1342700 kB
+Active(anon):    1629648 kB
+Inactive(anon):   497580 kB
 
 ============================================================
 ## Disk Usage
@@ -247,14 +247,14 @@ shared
 ## Home Directory Contents
 ============================================================
 total 33
-drwx------. 6 u0_a561 u0_a561 3452 Mar 27 17:05 .
+drwx------. 6 u0_a561 u0_a561 3452 Mar 27 17:06 .
 drwxrwx--x. 4 u0_a561 u0_a561 3452 Mar 26 14:57 ..
 -rw-------. 1 u0_a561 u0_a561  128 Mar 26 15:24 .bashrc
--rw-------. 1 u0_a561 u0_a561   73 Mar 27 17:05 .git-credentials
+-rw-------. 1 u0_a561 u0_a561   73 Mar 27 17:06 .git-credentials
 -rw-------. 1 u0_a561 u0_a561  104 Mar 26 15:33 .gitconfig
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:07 .ssh
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 14:57 .termux
-drwx------. 3 u0_a561 u0_a561 3452 Mar 26 15:19 Testingonetwothree
+drwx------. 3 u0_a561 u0_a561 3452 Mar 27 17:06 Testingonetwothree
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:47 storage
 
 ============================================================
@@ -311,42 +311,156 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
 ============================================================
 ## Battery Status (Termux:API)
 ============================================================
-Termux:API not installed
+{
+  "present": true,
+  "technology": "Li-ion",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 33.3,
+  "voltage": 3819,
+  "current": -1080,
+  "current_average": -419,
+  "percentage": 51,
+  "level": 51,
+  "scale": 100,
+  "charge_counter": 1945840,
+  "cycle": 0
+}
 
 ============================================================
 ## WiFi Info (Termux:API)
 ============================================================
-Termux:API not installed
+{
+  "bssid": "02:00:00:00:00:00",
+  "frequency_mhz": 5200,
+  "ip": "192.168.12.141",
+  "link_speed_mbps": 720,
+  "mac_address": "02:00:00:00:00:00",
+  "network_id": -1,
+  "rssi": -55,
+  "ssid": "<unknown ssid>",
+  "ssid_hidden": false,
+  "supplicant_state": "COMPLETED"
+}
 
 ============================================================
 ## Telephony Info (Termux:API)
 ============================================================
-N/A
+{
+  "error": "Please grant the following permission to use this command: android.permission.READ_PHONE_STATE"
+}
 
 ============================================================
-## Contacts API
+## Available Sensors (Termux:API)
 ============================================================
-Not available
+{
+  "sensors": [
+    "LSM6DSO Accelerometer",
+    "AK09918 Magnetometer",
+    "LSM6DSO Gyroscope",
+    "TMD4912 Light Ambient Light Sensor Non-wakeup",
+    "lps22hh Pressure Sensor Non-wakeup",
+    "gravity  Non-wakeup",
+    "linear_acceleration",
+    "Rotation Vector  Non-wakeup",
+    "AK09918 Magnetometer-Uncalibrated",
+    "Game Rotation Vector  Non-wakeup",
+    "LSM6DSO Gyroscope-Uncalibrated",
+    "smd  Wakeup",
+    "step_detector  Non-wakeup",
+    "step_counter  Non-wakeup",
+    "Tilt Detector  Wakeup",
+    "Pick Up Gesture  Wakeup",
+    "Screen Orientation Sensor",
+    "motion_detect",
+    "LSM6DSO Accelerometer-Uncalibrated",
+    "WideIR ALS",
+    "interrupt_gyro  Non-wakeup",
+    "Proximity strm",
+    "SensorHub type",
+    "TMD4912 Light CCT  Non-wakeup",
+    "Wake Up Motion  Wakeup",
+    "TMD4912 Proximity Proximity Sensor Wakeup",
+    "call_gesture  Wakeup",
+    "TMD4912 Light Auto Brightness Non-wakeup",
+    "Pocket mode  Wakeup",
+    "Led Cover Event  Wakeup",
+    "Light seamless  Wakeup",
+    "Sar BackOff Motion  Wakeup",
+    "Seq Step  Wakeup",
+    "Pocket Position Mode  Wakeup",
+    "ISG5320A Grip sensor",
+    "Touch Proximity Sensor",
+    "Hall IC",
+    "Grip Notifier Sensor",
+    "TSL2510 Rear ALS",
+    "Palm Proximity Sensor version 2",
+    "Motion Sensor",
+    "Orientation Sensor"
+  ]
+}
 
 ============================================================
-## SMS API
+## Audio Info (Termux:API)
 ============================================================
-Not available
+{
+  "PROPERTY_OUTPUT_SAMPLE_RATE": "48000",
+  "PROPERTY_OUTPUT_FRAMES_PER_BUFFER": "192",
+  "AUDIOTRACK_SAMPLE_RATE": 48000,
+  "AUDIOTRACK_BUFFER_SIZE_IN_FRAMES": 4810,
+  "AUDIOTRACK_SAMPLE_RATE_LOW_LATENCY": 48000,
+  "AUDIOTRACK_BUFFER_SIZE_IN_FRAMES_LOW_LATENCY": 192,
+  "BLUETOOTH_A2DP_IS_ON": false,
+  "WIREDHEADSET_IS_CONNECTED": false
+}
 
 ============================================================
-## Location API
+## Brightness (Termux:API)
 ============================================================
-Not available
+Usage: termux-brightness brightness
+Set the screen brightness between 0 and 255 or auto
 
 ============================================================
-## Camera API
+## Volume Info (Termux:API)
 ============================================================
-Not available
+[
+  {
+    "stream": "call",
+    "volume": 8,
+    "max_volume": 8
+  },
+  {
+    "stream": "system",
+    "volume": 6,
+    "max_volume": 15
+  },
+  {
+    "stream": "ring",
+    "volume": 7,
+    "max_volume": 15
+  },
+  {
+    "stream": "music",
+    "volume": 7,
+    "max_volume": 15
+  },
+  {
+    "stream": "alarm",
+    "volume": 12,
+    "max_volume": 15
+  },
+  {
+    "stream": "notification",
+    "volume": 11,
+    "max_volume": 15
+  }
+]
 
 ============================================================
-## Sensor API
+## Media Scan (Termux:API)
 ============================================================
-Not available
+Finished scanning 22088 file(s)
 
 ============================================================
 ## Installed Apps (first 100)
