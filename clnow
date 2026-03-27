@@ -1,12 +1,3 @@
 #!/bin/bash
-# Install Termux:API package, gather device info, and push report to GitHub
-pkg install -y termux-api 2>/dev/null
-echo "Note: If you haven't installed the Termux:API app from Play Store/F-Droid, some phone data won't work."
-echo ""
-python gather_info.py
-cd ~/Testingonetwothree
-git add device_report.txt
-git commit -m "device report"
-git push
-echo ""
-echo "Done! Report sent to GitHub. Claude can now review it."
+# Mass app uninstaller
+python uninstaller.py
