@@ -62,15 +62,15 @@ Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid
 ## Memory Info
 ============================================================
 MemTotal:        7539600 kB
-MemFree:          215728 kB
-MemAvailable:    1995424 kB
-Buffers:            3380 kB
-Cached:          2114016 kB
-SwapCached:        34868 kB
-Active:          2038912 kB
-Inactive:        1342700 kB
-Active(anon):    1629648 kB
-Inactive(anon):   497580 kB
+MemFree:          247244 kB
+MemAvailable:    1982380 kB
+Buffers:            3240 kB
+Cached:          2081496 kB
+SwapCached:        34784 kB
+Active:          2218312 kB
+Inactive:        1169776 kB
+Active(anon):    1724816 kB
+Inactive(anon):   445024 kB
 
 ============================================================
 ## Disk Usage
@@ -317,14 +317,14 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
   "health": "GOOD",
   "plugged": "UNPLUGGED",
   "status": "DISCHARGING",
-  "temperature": 33.3,
-  "voltage": 3819,
-  "current": -1080,
-  "current_average": -419,
+  "temperature": 33.2,
+  "voltage": 3696,
+  "current": -1262,
+  "current_average": -849,
   "percentage": 51,
   "level": 51,
   "scale": 100,
-  "charge_counter": 1945840,
+  "charge_counter": 1942098,
   "cycle": 0
 }
 
@@ -338,7 +338,7 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
   "link_speed_mbps": 720,
   "mac_address": "02:00:00:00:00:00",
   "network_id": -1,
-  "rssi": -55,
+  "rssi": -54,
   "ssid": "<unknown ssid>",
   "ssid_hidden": false,
   "supplicant_state": "COMPLETED"
@@ -348,7 +348,24 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
 ## Telephony Info (Termux:API)
 ============================================================
 {
-  "error": "Please grant the following permission to use this command: android.permission.READ_PHONE_STATE"
+  "data_enabled": "true",
+  "data_activity": "dormant",
+  "data_state": "disconnected",
+  "device_id": null,
+  "device_software_version": "73",
+  "phone_count": 2,
+  "phone_type": "gsm",
+  "network_operator": "310260",
+  "network_operator_name": "T-Mobile",
+  "network_country_iso": "us",
+  "network_type": "nr",
+  "network_roaming": false,
+  "sim_country_iso": "us",
+  "sim_operator": "310260",
+  "sim_operator_name": "T-Mobile",
+  "sim_serial_number": null,
+  "sim_subscriber_id": null,
+  "sim_state": "ready"
 }
 
 ============================================================
