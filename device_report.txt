@@ -62,15 +62,15 @@ Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid
 ## Memory Info
 ============================================================
 MemTotal:        7539600 kB
-MemFree:          247244 kB
-MemAvailable:    1982380 kB
-Buffers:            3240 kB
-Cached:          2081496 kB
-SwapCached:        34784 kB
-Active:          2218312 kB
-Inactive:        1169776 kB
-Active(anon):    1724816 kB
-Inactive(anon):   445024 kB
+MemFree:          335424 kB
+MemAvailable:    1753220 kB
+Buffers:            1980 kB
+Cached:          1773388 kB
+SwapCached:        32520 kB
+Active:          2187448 kB
+Inactive:        1070140 kB
+Active(anon):    1861448 kB
+Inactive(anon):   436704 kB
 
 ============================================================
 ## Disk Usage
@@ -247,14 +247,14 @@ shared
 ## Home Directory Contents
 ============================================================
 total 33
-drwx------. 6 u0_a561 u0_a561 3452 Mar 27 17:06 .
+drwx------. 6 u0_a561 u0_a561 3452 Mar 27 17:15 .
 drwxrwx--x. 4 u0_a561 u0_a561 3452 Mar 26 14:57 ..
 -rw-------. 1 u0_a561 u0_a561  128 Mar 26 15:24 .bashrc
--rw-------. 1 u0_a561 u0_a561   73 Mar 27 17:06 .git-credentials
+-rw-------. 1 u0_a561 u0_a561   73 Mar 27 17:15 .git-credentials
 -rw-------. 1 u0_a561 u0_a561  104 Mar 26 15:33 .gitconfig
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:07 .ssh
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 14:57 .termux
-drwx------. 3 u0_a561 u0_a561 3452 Mar 27 17:06 Testingonetwothree
+drwx------. 3 u0_a561 u0_a561 3452 Mar 27 17:15 Testingonetwothree
 drwx------. 2 u0_a561 u0_a561 3452 Mar 26 15:47 storage
 
 ============================================================
@@ -317,14 +317,14 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
   "health": "GOOD",
   "plugged": "UNPLUGGED",
   "status": "DISCHARGING",
-  "temperature": 33.2,
-  "voltage": 3696,
-  "current": -1262,
-  "current_average": -849,
-  "percentage": 51,
-  "level": 51,
+  "temperature": 33.6,
+  "voltage": 3768,
+  "current": -790000,
+  "current_average": -517,
+  "percentage": 49,
+  "level": 49,
   "scale": 100,
-  "charge_counter": 1942098,
+  "charge_counter": 1848548,
   "cycle": 0
 }
 
@@ -338,7 +338,7 @@ drwxrws---.  2 u0_a285 media_rw 3452 Mar 20 12:27 Screenshots
   "link_speed_mbps": 720,
   "mac_address": "02:00:00:00:00:00",
   "network_id": -1,
-  "rssi": -54,
+  "rssi": -51,
   "ssid": "<unknown ssid>",
   "ssid_hidden": false,
   "supplicant_state": "COMPLETED"
@@ -459,7 +459,7 @@ Set the screen brightness between 0 and 255 or auto
   },
   {
     "stream": "music",
-    "volume": 7,
+    "volume": 10,
     "max_volume": 15
   },
   {
@@ -480,6 +480,260 @@ Set the screen brightness between 0 and 255 or auto
 Finished scanning 22088 file(s)
 
 ============================================================
-## Installed Apps (first 100)
+## User-Installed Apps (pm)
 ============================================================
 cmd: Failure calling service package: Failed transaction (2147483646)
+
+============================================================
+## All Apps (pm)
+============================================================
+cmd: Failure calling service package: Failed transaction (2147483646)
+
+============================================================
+## User Apps (cmd)
+============================================================
+package:ai.goparrot.android.pj.coffee.inc
+package:ai.leonardo.leonardo
+package:ai.perplexity.app.android
+package:ai.perplexity.comet
+package:app.skullcandy
+package:co.happybits.marcopolo
+package:com.BlackSaltGames.DREDGE
+package:com.ColdHours.IdleMiner
+package:com.LogiaGroup.LogiaDeck
+package:com.PalmCourt.Wavelength
+package:com.Polyculture.Prune
+package:com.StefMorojna.SpaceflightSimulator
+package:com.adobe.lrmobile
+package:com.adobe.reader
+package:com.adobe.scan.android
+package:com.adobe.spark.post
+package:com.alltrails.alltrails
+package:com.altshift.cryingsuns
+package:com.amazon.avod.thirdpartyclient
+package:com.amazon.clouddrive.photos
+package:com.amazon.dee.app
+package:com.amazon.kindle
+package:com.amazon.mShop.android.shopping
+package:com.ancestry.android.apps.ancestry
+package:com.anthropic.claude
+package:com.aol.mobile.aolapp
+package:com.atari.mobile.rctclassic
+package:com.audible.application
+package:com.audubon.mobile.android
+package:com.autel.maxiap200.autelap
+package:com.autel.maxiap200.ht200
+package:com.azurinteractive.pinball
+package:com.baldricksoft.moonshades_dungeon_crawler
+package:com.bambuna.podcastaddict
+package:com.bewgames.pirate
+package:com.bibleproject
+package:com.binarysmith.webclipwidget.ad
+package:com.block.juggle
+package:com.bob.umr
+package:com.bountyofone.premium.mobile.gp
+package:com.brotato.shooting.survivors.games.paid.android
+package:com.brother.mfc.mobileconnect
+package:com.brother.printservice
+package:com.canva.editor
+package:com.chase.sig.android
+package:com.chess
+package:com.chuckecheese.app
+package:com.circular.pixels
+package:com.classdojo.android
+package:com.codebrewgames.pocketcity2
+package:com.coffee.seniman
+package:com.colobolo.chainball
+package:com.consumerapp_v1
+package:com.dd.doordash
+package:com.discord
+package:com.doghowlgames.thronefall
+package:com.dominospizza
+package:com.earlymorningstudio.vendirplagueoflies
+package:com.egrowcery.rouses
+package:com.epicgames.portal
+package:com.facebook.katana
+package:com.facebook.orca
+package:com.figma.mirror
+package:com.fiverr.fiverr
+package:com.free.vpn.super.hotspot.open
+package:com.fujifilm.instaxLinkWide
+package:com.generalmills.btfe
+package:com.github.android
+package:com.github.ericytsang.screenfilter.app.android
+package:com.gombosdev.ampere
+package:com.google.android.apps.adm
+package:com.google.android.apps.chromecast.app
+package:com.google.android.apps.docs
+package:com.google.android.apps.docs.editors.docs
+package:com.google.android.apps.docs.editors.sheets
+package:com.google.android.apps.docs.editors.slides
+package:com.google.android.apps.googleassistant
+package:com.google.android.apps.kids.familylink
+package:com.google.android.apps.labs.language.tailwind
+package:com.google.android.apps.magazines
+package:com.google.android.apps.nbu.files
+package:com.google.android.apps.paidtasks
+package:com.google.android.apps.photos
+package:com.google.android.apps.photosgo
+package:com.google.android.apps.podcasts
+package:com.google.android.apps.walletnfcrel
+package:com.google.android.apps.youtube.music
+package:com.google.android.calendar
+package:com.google.android.contactkeys
+package:com.google.android.dialer
+package:com.google.android.inputmethod.latin
+package:com.google.android.keep
+package:com.google.android.play.games
+package:com.google.android.safetycore
+package:com.google.android.stardroid
+package:com.google.android.videos
+package:com.google.earth
+package:com.greencod.pinballdeluxereloaded
+package:com.groupme.android
+package:com.heartbit.nerdsurvivors
+package:com.hemispheregames.osmos
+package:com.hitrolab.audioeditor
+package:com.hoopladigital.android
+package:com.humble.SlayTheSpire
+package:com.hwqgrhhjfd.idlefastfood
+package:com.hypercarrot.giantrush
+package:com.instagram.android
+package:com.intsig.camscanner
+package:com.ironsrc.aura.appmanager.tmo
+package:com.iudesk.android.photo.editor
+package:com.joaomgcd.autoinput
+package:com.king.candycrushsaga
+package:com.kooapps.mylittletown
+package:com.kronos.mobile.android
+package:com.labs.merlinbirdid.app
+package:com.lmsa.lmsaappclient
+package:com.localweather.radar.climate
+package:com.luxdelux.frequencygenerator
+package:com.lyra.lyrawebmobile
+package:com.marleyspoon
+package:com.mcdonalds.app
+package:com.microsoft.office.officehubrow
+package:com.microsoft.office.onenote
+package:com.microsoft.whiteboard.publicpreview
+package:com.ministrycentered.churchcenter
+package:com.mnt.apps.clickspeedtest
+package:com.ndemiccreations.rebelinc
+package:com.niksoftware.snapseed
+package:com.nintendo.znma
+package:com.nordvpn.android
+package:com.nytimes.crossword
+package:com.oceanwing.battery.cam
+package:com.oculus.twilight
+package:com.openai.chatgpt
+package:com.openai.sora
+package:com.opera.browser
+package:com.pappcorn.tol
+package:com.paradyme.solarsmash
+package:com.particlenews.newsbreak
+package:com.paypal.android.p2pmobile
+package:com.peacocktv.peacockandroid
+package:com.picsart.studio
+package:com.pid.tbrab
+package:com.pinestreetcodeworks.TinyBubbles
+package:com.pinterest
+package:com.playdigious.northgard
+package:com.playdigious.shapez
+package:com.playdigious.skul
+package:com.playmotional.cafe
+package:com.playstack.balatro.android
+package:com.public.app
+package:com.rarlab.rar
+package:com.rb.rocketbook
+package:com.refind.android
+package:com.replit.app
+package:com.rfi.sams.android
+package:com.rhmsoft.edit.pro
+package:com.rippalka.hexfall
+package:com.samsung.aimodelprovider.objectremovalmodels
+package:com.samsung.aimodelprovider.reflectionremovalmodels
+package:com.samsung.aimodelprovider.shadowremovalmodels
+package:com.samsung.android.app.notes
+package:com.samsung.android.app.tips
+package:com.samsung.android.oneconnect
+package:com.samsung.android.spay
+package:com.scopely.monopolygo
+package:com.scribd.app.reader0
+package:com.seattleapplab.jerseymikes
+package:com.sec.android.app.popupcalculator
+package:com.senri.da
+package:com.shortcircuitstudio.TownsFolk
+package:com.simplemobiletools.gallery.pro
+package:com.sirma.mobile.bible.android
+package:com.skylightframe.mobile
+package:com.sonic.sonicdrivein
+package:com.starbucks.mobilecard
+package:com.statefarm.pocketagent
+package:com.steelcrategames.keeptalkingandnobodyexplodes
+package:com.strayfawnstudio.dungeonclawlermobile
+package:com.supercell.hayday
+package:com.tacobell.ordering
+package:com.target.ui
+package:com.tenic.tenic
+package:com.termux
+package:com.termux.api
+package:com.the10tons.dysmantle
+package:com.thehomedepot
+package:com.thetileapp.tile
+package:com.ticktick.task
+package:com.tmobile.tuesdays
+package:com.tmobile.vvm.application
+package:com.torporgames.suzerain
+package:com.trampolinetales.lbal
+package:com.trashboxbobylev.experiencedpixeldungeon.redone
+package:com.trello
+package:com.tripledot.solitaire
+package:com.txtr.android.mmm
+package:com.unrollme
+package:com.useless.counter
+package:com.venmo
+package:com.walmart.android
+package:com.whatsapp
+package:com.wvue.android.weather
+package:com.yodo1.crossyroad
+package:com.zhiliaoapp.musically
+package:con.hotspot.vpn.free.master
+package:dawsn.idlemmo
+package:de.mobileconcepts.cyberghost
+package:edu.cornell.birds.ebird
+package:flar2.devcheck
+package:fr.moblo
+package:fun.neal.infinite.craft
+package:games.paveldogreat.fluidsim
+package:gov.la.omv.lawallet
+package:gov.nps.mobileapp
+package:hb.doom_and_destiny
+package:io.capacities.mobile
+package:io.elevenlabs.readerapp
+package:io.heckel.ntfy
+package:io.uax.phoneinfo
+package:io.voodoo.holeio
+package:io.voodoo.paper2
+package:lauresprojects.com.mictest
+package:md.obsidian
+package:mobi.redstonegames.crossword.en
+package:net.kairosoft.android.dorayaki
+package:notion.id
+package:nu.lower.brightness
+package:nz.co.codepoint.minimetro
+package:org.blueletterbible.blb
+package:org.chromium.webapk.a5c10a48bac0e34ac_v2
+package:org.chromium.webapk.ac3647602735a3ebc_v2
+package:org.familysearch.mobile
+package:org.fdroid.fdroid
+package:org.inaturalist.android
+package:org.inaturalist.seek
+package:org.plantnet
+package:org.videolan.vlc
+package:org.zwanoo.android.speedtest
+package:rkr.simplekeyboard.inputmethod
+package:tech.butterfly.app
+package:tv.twitch.android.app
+package:uk.co.powdertoy.tpt
+package:us.zoom.videomeetings
+package:vision.safe.kids
