@@ -77,72 +77,46 @@ apps_to_remove = [
     ("com.pid.tbrab", "Turnip Boy Robs a Bank"),
 ]
 
-def uninstall_app(package):
-    """Try to uninstall an app."""
+def open_uninstall_screen(package):
+    """Open the Android uninstall confirmation screen for an app."""
     result = subprocess.run(
-        f"pm uninstall {package} 2>/dev/null",
+        f"am start -a android.intent.action.DELETE -d package:{package} 2>&1",
         shell=True, capture_output=True, text=True
     )
-    if "Success" in result.stdout:
-        return True, "Uninstalled"
-
-    result = subprocess.run(
-        f"pm uninstall -k --user 0 {package} 2>/dev/null",
-        shell=True, capture_output=True, text=True
-    )
-    if "Success" in result.stdout:
-        return True, "Removed for current user"
-
-    return False, result.stdout.strip() or result.stderr.strip() or "Failed"
+    return "Starting" in result.stdout or "Activity" in result.stdout
 
 def main():
     print("=" * 55)
-    print("  MASS UNINSTALLER - 66 apps selected for removal")
+    print("  MASS UNINSTALLER - 66 apps")
+    print("  Opens the Android uninstall screen for each app.")
+    print("  Just tap 'OK'/'Uninstall' on your screen each time.")
     print("=" * 55)
     print()
 
-    # Show the list
     for i, (pkg, name) in enumerate(apps_to_remove, 1):
         print(f"  {i:2d}. {name}")
-        print(f"      {pkg}")
 
     print()
     print(f"Total: {len(apps_to_remove)} apps")
     print()
 
-    confirm = input("Type 'yes' to uninstall all, or 'q' to quit: ").strip().lower()
+    confirm = input("Type 'yes' to start, or 'q' to quit: ").strip().lower()
     if confirm != 'yes':
         print("Cancelled.")
         return
 
     print()
-    success = 0
-    failed = 0
-    removed_user = 0
+    print("For each app, the uninstall dialog will pop up on your screen.")
+    print("Tap 'OK' or 'Uninstall', then come back here and press Enter.")
+    print()
 
     for i, (pkg, name) in enumerate(apps_to_remove, 1):
-        print(f"[{i}/{len(apps_to_remove)}] {name}... ", end="", flush=True)
-        ok, msg = uninstall_app(pkg)
-        if ok:
-            if "current user" in msg:
-                print(f"OK (hidden)")
-                removed_user += 1
-            else:
-                print(f"OK (removed)")
-            success += 1
+        print(f"[{i}/{len(apps_to_remove)}] {name}")
+        opened = open_uninstall_screen(pkg)
+        if opened:
+            input("  -> Tap 'Uninstall' on screen, then press Enter here... ")
         else:
-            print(f"SKIP ({msg})")
-            failed += 1
-
-    print()
-    print("=" * 55)
-    print(f"  Done!")
-    print(f"  Fully uninstalled: {success - removed_user}")
-    print(f"  Hidden (user-level): {removed_user}")
-    print(f"  Failed/skipped: {failed}")
-    print("=" * 55)
-    print()
-    print("Some apps may need a reboot to fully disappear.")
+            print("  -> App not found or already removed, skipping."))
 
 if __name__ == "__main__":
     main()
