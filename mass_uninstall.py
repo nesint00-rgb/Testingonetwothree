@@ -116,7 +116,7 @@ def main():
         if opened:
             input("  -> Tap 'Uninstall' on screen, then press Enter here... ")
         else:
-            print("  -> App not found or already removed, skipping."))
+            print("  -> App not found or already removed, skipping.")
 
 if __name__ == "__main__":
     main()
