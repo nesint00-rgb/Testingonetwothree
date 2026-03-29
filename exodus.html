@@ -416,6 +416,58 @@ body {
   transition: width 0.5s ease;
 }
 .research-status { font-size: 10px; color: var(--yellow); margin-top: 2px; }
+
+/* Jobs */
+.job-card {
+  background: #141e30;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.job-card:active { transform: scale(0.98); }
+.job-card.selected { border-color: var(--green); background: #0e1e14; }
+.job-card.disabled { opacity: 0.35; cursor: default; }
+.job-icon { font-size: 18px; }
+.job-name { font-size: 13px; font-weight: bold; }
+.job-yields { font-size: 10px; color: var(--green); }
+.job-suit { font-size: 10px; color: var(--orange); }
+.job-flavor { font-size: 10px; color: var(--dim); font-style: italic; }
+
+/* EVA Suit */
+.suit-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.suit-bar-bg {
+  flex: 1;
+  height: 10px;
+  background: #1a2332;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.suit-bar {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.5s ease;
+}
+.suit-info { font-size: 11px; white-space: nowrap; }
+.repair-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #141e30;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.repair-btn:active { background: #1e2a3a; }
+.repair-btn.cant-afford { opacity: 0.35; }
 </style>
 </head>
 <body>
@@ -432,10 +484,46 @@ body {
 
 <script>
 // ============================================================
-// GAME DATA v2 — Research-first design
+// GAME DATA v3 — Jobs + EVA Suits
 // ============================================================
 const SAVE_KEY = "exodus_save";
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
+
+const JOBS = {
+  hand_gathering: {
+    name: "Hand Gathering", icon: "🪨",
+    desc: "Colonists collect surface rocks and regolith.",
+    yields: { materials: 3 },
+    outside: true,
+    suitWear: 5,
+    flavor: "Backbreaking work, but every gram of iron counts."
+  },
+  ice_chipping: {
+    name: "Ice Chipping", icon: "🧊",
+    desc: "Manually chip exposed surface ice for water.",
+    yields: { water: 3 },
+    outside: true,
+    suitWear: 5,
+    flavor: "Polar ice is scarce on the surface, but it's there if you look."
+  },
+  solar_charging: {
+    name: "Solar Passive Charging", icon: "🔋",
+    desc: "Maintain and optimize the lander's built-in solar cells.",
+    yields: { power: 3 },
+    outside: false,
+    suitWear: 0,
+    flavor: "The lander has basic panels. Not much, but they keep the lights on."
+  },
+  rest: {
+    name: "Rest & Recovery", icon: "😴",
+    desc: "Colonists rest. Boosts morale slightly.",
+    yields: {},
+    outside: false,
+    suitWear: 0,
+    moraleBoost: 3,
+    flavor: "Even on Mars, people need a day off."
+  },
+};
 
 // Research tree: must research tech before building becomes available
 const RESEARCH = {
@@ -580,7 +668,7 @@ const EARTH_UPDATES = [
 // STATE
 // ============================================================
 let state = null;
-let currentTab = "research";
+let currentTab = "jobs";
 
 function newGame(name) {
   return {
@@ -591,8 +679,10 @@ function newGame(name) {
     morale: 70,
     resources: { power: 30, food: 80, water: 60, materials: 60, credits: 0 },
     buildings: {},
-    research: {},       // { techId: { started: solNum, progress: 0, completed: false } }
-    activeResearch: null, // techId currently being researched
+    research: {},
+    activeResearch: null,
+    activeJob: null,
+    evaSuits: { durability: 100, maxDurability: 100 }, // 0-100
     eventLog: [],
     earthUpdateIndex: 0,
     stats: { buildingsBuilt: 0, colonistsLost: 0, eventsSurvived: 0, peakPopulation: 10, techResearched: 0 }
@@ -607,9 +697,13 @@ function loadGame() {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) {
     const s = JSON.parse(raw);
-    if ((s.saveVersion || 0) < SAVE_VERSION) {
-      // Migrate v1 saves to v2: reset to new game structure
-      return null; // Old saves incompatible with new design
+    if ((s.saveVersion || 0) < 2) {
+      return null; // v1 saves incompatible
+    }
+    if ((s.saveVersion || 0) < 3) {
+      s.activeJob = null;
+      s.evaSuits = { durability: 100, maxDurability: 100 };
+      s.saveVersion = 3;
     }
     return s;
   }
@@ -668,6 +762,30 @@ function processTurn() {
   // Apply production
   for (const [r, a] of Object.entries(net)) {
     state.resources[r] = Math.max(0, (state.resources[r] || 0) + a);
+  }
+
+  // Job yields
+  if (state.activeJob && JOBS[state.activeJob]) {
+    const job = JOBS[state.activeJob];
+    if (job.outside && state.evaSuits.durability <= 0) {
+      messages.push({ text: `JOB FAILED: ${job.name} — EVA suits too damaged!`, type: "bad" });
+    } else {
+      for (const [r, a] of Object.entries(job.yields || {})) {
+        state.resources[r] = (state.resources[r] || 0) + a;
+        messages.push({ text: `  ${job.name}: +${a} ${r}`, type: "good" });
+      }
+      if (job.moraleBoost) {
+        state.morale = Math.min(100, state.morale + job.moraleBoost);
+        messages.push({ text: `  ${job.name}: +${job.moraleBoost} morale`, type: "good" });
+      }
+      if (job.outside && job.suitWear > 0) {
+        state.evaSuits.durability = Math.max(0, state.evaSuits.durability - job.suitWear);
+        messages.push({ text: `  EVA suits worn: -${job.suitWear}% durability (${state.evaSuits.durability}% remaining)`, type: "info" });
+        if (state.evaSuits.durability <= 20 && state.evaSuits.durability > 0) {
+          messages.push({ text: `  WARNING: EVA suits critically damaged! Repair soon.`, type: "bad" });
+        }
+      }
+    }
   }
 
   // Research progress
@@ -777,6 +895,31 @@ function startResearch(techId) {
   }
   state.research[techId] = { started: state.sol, progress: 0, completed: false };
   state.activeResearch = techId;
+  saveGame();
+  render();
+}
+
+function selectJob(jobId) {
+  if (state.activeJob === jobId) {
+    state.activeJob = null; // Deselect
+  } else {
+    const job = JOBS[jobId];
+    if (job.outside && state.evaSuits.durability <= 0) return; // Can't do outside jobs
+    state.activeJob = jobId;
+  }
+  saveGame();
+  render();
+}
+
+function repairSuits() {
+  const cost = 8; // materials to fully repair
+  const missing = state.evaSuits.maxDurability - state.evaSuits.durability;
+  if (missing <= 0) return;
+  const repairAmount = Math.min(missing, 25); // repair 25% per action
+  const materialCost = Math.ceil(repairAmount / 3);
+  if ((state.resources.materials || 0) < materialCost) return;
+  state.resources.materials -= materialCost;
+  state.evaSuits.durability += repairAmount;
   saveGame();
   render();
 }
@@ -989,12 +1132,60 @@ function render() {
     </div>
 
     <div class="tabs">
+      <div class="tab ${currentTab==='jobs'?'active':''}" onclick="switchTab('jobs')">👷 Jobs</div>
       <div class="tab ${currentTab==='research'?'active':''}" onclick="switchTab('research')">🔬 Research${researchBadge}</div>
       <div class="tab ${currentTab==='colony'?'active':''}" onclick="switchTab('colony')">🏗 Build</div>
       <div class="tab ${currentTab==='map'?'active':''}" onclick="switchTab('map')">🗺 Map</div>
       <div class="tab ${currentTab==='log'?'active':''}" onclick="switchTab('log')">📋 Log</div>
     </div>
   `;
+
+  // JOBS TAB
+  if (currentTab === "jobs") {
+    // EVA Suit status
+    const suitPct = (state.evaSuits.durability / state.evaSuits.maxDurability) * 100;
+    const suitColor = suitPct > 50 ? "var(--green)" : suitPct > 20 ? "var(--yellow)" : "var(--red)";
+    const repairCost = Math.ceil(Math.min(state.evaSuits.maxDurability - state.evaSuits.durability, 25) / 3);
+    const canRepair = state.evaSuits.durability < state.evaSuits.maxDurability && (state.resources.materials || 0) >= repairCost;
+
+    html += `<div class="panel">
+      <div class="panel-title">🧑‍🚀 EVA Suits</div>
+      <div class="suit-panel">
+        <div class="suit-info">Durability</div>
+        <div class="suit-bar-bg">
+          <div class="suit-bar" style="width:${suitPct}%;background:${suitColor}"></div>
+        </div>
+        <div class="suit-info">${state.evaSuits.durability}%</div>
+        <button class="repair-btn ${canRepair?'':'cant-afford'}" onclick="repairSuits()">🔧 Repair (${repairCost} mat)</button>
+      </div>
+      ${state.evaSuits.durability <= 0 ? '<div style="font-size:10px;color:var(--red);padding:4px 10px">⚠️ Suits destroyed! Outside jobs unavailable. Repair immediately.</div>' : ''}
+      ${state.evaSuits.durability > 0 && state.evaSuits.durability <= 20 ? '<div style="font-size:10px;color:var(--yellow);padding:4px 10px">⚠️ Suits critically damaged.</div>' : ''}
+    </div>`;
+
+    html += `<div class="panel"><div class="panel-title">Daily Job — assign colonists each sol</div>`;
+    if (!state.activeJob) {
+      html += `<div style="font-size:11px;color:var(--dim);margin-bottom:8px">No job assigned. Select one below.</div>`;
+    }
+    for (const [jobId, job] of Object.entries(JOBS)) {
+      const isSelected = state.activeJob === jobId;
+      const suitsBlocked = job.outside && state.evaSuits.durability <= 0;
+      const yieldsStr = Object.entries(job.yields || {}).map(([r,a]) => `+${a} ${r}`).join(", ");
+      const extra = job.moraleBoost ? `+${job.moraleBoost} morale` : "";
+
+      html += `<div class="job-card ${isSelected ? 'selected' : ''} ${suitsBlocked ? 'disabled' : ''}" onclick="${suitsBlocked ? '' : `selectJob('${jobId}')`}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="job-icon">${job.icon}</span>
+          <div>
+            <div class="job-name">${job.name}${isSelected ? ' ✓' : ''}</div>
+            <div class="job-yields">${yieldsStr || extra}${job.outside ? ' <span class="job-suit">· EVA required (-' + job.suitWear + '% suit)</span>' : ' · Indoor'}</div>
+          </div>
+        </div>
+        <div class="job-flavor">${job.flavor}</div>
+        ${suitsBlocked ? '<div style="font-size:10px;color:var(--red)">EVA suits too damaged!</div>' : ''}
+      </div>`;
+    }
+    html += `</div>`;
+  }
 
   // RESEARCH TAB
   if (currentTab === "research") {
