@@ -384,6 +384,38 @@ body {
   font-size: 14px;
   cursor: pointer;
 }
+/* Research */
+.research-card {
+  background: #141e30;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+}
+.research-card.available { border-color: var(--cyan); cursor: pointer; }
+.research-card.available:active { transform: scale(0.98); }
+.research-card.researching { border-color: var(--yellow); background: #1a1e14; }
+.research-card.completed { border-color: var(--green); opacity: 0.6; }
+.research-card.locked { opacity: 0.3; }
+.research-name { font-size: 13px; font-weight: bold; margin-bottom: 2px; }
+.research-desc { font-size: 10px; color: var(--dim); margin-bottom: 4px; }
+.research-cost { font-size: 10px; color: var(--orange); }
+.research-unlocks { font-size: 10px; color: var(--green); }
+.research-progress {
+  height: 6px;
+  background: #1a2332;
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.research-progress-bar {
+  height: 100%;
+  background: var(--yellow);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.research-status { font-size: 10px; color: var(--yellow); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -400,48 +432,112 @@ body {
 
 <script>
 // ============================================================
-// GAME DATA
+// GAME DATA v2 — Research-first design
 // ============================================================
 const SAVE_KEY = "exodus_save";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
+
+// Research tree: must research tech before building becomes available
+const RESEARCH = {
+  solar_tech: {
+    name: "Photovoltaic Systems", icon: "☀️",
+    desc: "Adapt Earth solar tech for Mars' weaker sunlight and dust.",
+    cost: { materials: 15 },
+    solsNeeded: 5,
+    requires: [],
+    unlocks: ["solar_panel"],
+    flavor: "Mars receives 43% of Earth's solar energy. Panels must be redesigned."
+  },
+  ice_mining: {
+    name: "Subsurface Ice Extraction", icon: "🧊",
+    desc: "Develop drills to reach Mars' underground ice deposits.",
+    cost: { materials: 15, power: 5 },
+    solsNeeded: 6,
+    requires: [],
+    unlocks: ["water_extractor"],
+    flavor: "Mars has vast ice reserves beneath the regolith. We just need to reach them."
+  },
+  hydroponics: {
+    name: "Martian Hydroponics", icon: "🌱",
+    desc: "Engineer crops that grow in low gravity with artificial light.",
+    cost: { materials: 10, water: 10 },
+    solsNeeded: 8,
+    requires: ["ice_mining"],
+    unlocks: ["farm"],
+    flavor: "No soil. Low pressure. Weak sunlight. Growing food here will take innovation."
+  },
+  construction: {
+    name: "Regolith Construction", icon: "🧱",
+    desc: "Use Martian soil to build pressurized structures.",
+    cost: { materials: 20 },
+    solsNeeded: 6,
+    requires: [],
+    unlocks: ["habitat"],
+    flavor: "Shipping building materials from Earth is unsustainable. We must build with Mars."
+  },
+  mining_tech: {
+    name: "Deep Core Mining", icon: "⛏️",
+    desc: "Extract metals and minerals from Martian rock.",
+    cost: { materials: 20, power: 10 },
+    solsNeeded: 7,
+    requires: ["construction"],
+    unlocks: ["mine"],
+    flavor: "Mars is rich in iron, magnesium, and aluminum. We need to process them."
+  },
+  trade_tech: {
+    name: "Earth-Mars Communications", icon: "📡",
+    desc: "Establish reliable trade negotiations with Earth.",
+    cost: { materials: 30, power: 15 },
+    solsNeeded: 10,
+    requires: ["mining_tech"],
+    unlocks: ["trading_post"],
+    flavor: "Signal delay is 4-24 minutes. Automated trade protocols are essential."
+  },
+};
 
 const BUILDINGS = {
   solar_panel: {
     name: "Solar Panel", icon: "☀️",
     cost: { materials: 20 },
     production: { power: 5 }, consumption: {},
-    desc: "Generates power from sunlight"
+    desc: "Generates power from sunlight",
+    requiredTech: "solar_tech"
   },
   habitat: {
     name: "Habitat", icon: "🏠",
     cost: { materials: 40 },
     production: {}, consumption: { power: 2 },
     capacity: 10,
-    desc: "Houses 10 colonists"
+    desc: "Houses 10 colonists",
+    requiredTech: "construction"
   },
   farm: {
     name: "Farm", icon: "🌾",
     cost: { materials: 30 },
     production: { food: 8 }, consumption: { power: 3, water: 2 },
-    desc: "Grows food with hydroponics"
+    desc: "Grows food with hydroponics",
+    requiredTech: "hydroponics"
   },
   water_extractor: {
     name: "Water Ext.", icon: "💧",
     cost: { materials: 25 },
     production: { water: 6 }, consumption: { power: 2 },
-    desc: "Extracts water from ice"
+    desc: "Extracts water from ice",
+    requiredTech: "ice_mining"
   },
   mine: {
     name: "Mine", icon: "⛏️",
     cost: { materials: 35 },
     production: { materials: 4 }, consumption: { power: 3 },
-    desc: "Mines raw materials"
+    desc: "Mines raw materials",
+    requiredTech: "mining_tech"
   },
   trading_post: {
     name: "Trade Post", icon: "🏪",
     cost: { materials: 50 },
     production: { credits: 3 }, consumption: { power: 2 },
-    desc: "Generates credits"
+    desc: "Generates credits",
+    requiredTech: "trade_tech"
   }
 };
 
@@ -454,16 +550,15 @@ const RES_META = {
 };
 
 const EVENTS = [
-  { name: "Dust Storm", msg: "A massive dust storm reduces solar output!", effect: {power:-10}, chance: 0.08, type: "bad" },
-  { name: "Meteor Shower", msg: "A meteor shower damages structures!", effect: {materials:-15}, chance: 0.05, type: "bad" },
-  { name: "Ice Deposit Found", msg: "Surveyors discovered a rich ice deposit!", effect: {water:20}, chance: 0.07, type: "good" },
-  { name: "Supply Drop", msg: "Earth sent emergency supplies!", effect: {materials:25, food:15}, chance: 0.06, type: "good" },
-  { name: "Solar Flare", msg: "A solar flare temporarily boosts panel output!", effect: {power:15}, chance: 0.05, type: "good" },
-  { name: "Equipment Failure", msg: "A critical system malfunctioned.", effect: {materials:-10, power:-5}, chance: 0.07, type: "bad" },
-  { name: "Colonist Ingenuity", msg: "Colonists improved food production!", effect: {food:12}, chance: 0.06, type: "good" },
-  { name: "Earth Refugees", msg: "More refugees arriving from Earth.", effect: {}, popChange: 3, chance: 0.08, type: "info" },
-  { name: "Mineral Vein", msg: "Miners struck a rich mineral vein!", effect: {materials:30}, chance: 0.05, type: "good" },
-  { name: "Water Contamination", msg: "A water tank was contaminated!", effect: {water:-12}, chance: 0.06, type: "bad" },
+  { name: "Dust Storm", msg: "A massive dust storm hits the colony!", effect: {power:-8}, chance: 0.08, type: "bad" },
+  { name: "Meteor Shower", msg: "Meteors damage supply crates!", effect: {materials:-10}, chance: 0.05, type: "bad" },
+  { name: "Ice Deposit Found", msg: "Scouts found surface ice nearby!", effect: {water:12}, chance: 0.07, type: "good" },
+  { name: "Supply Drop", msg: "Earth sent a resupply capsule!", effect: {materials:15, food:10, water:8}, chance: 0.06, type: "good" },
+  { name: "Solar Flare", msg: "Solar flare charges backup batteries!", effect: {power:10}, chance: 0.05, type: "good" },
+  { name: "Equipment Failure", msg: "A critical system malfunctioned.", effect: {materials:-8, power:-4}, chance: 0.07, type: "bad" },
+  { name: "Foraging Success", msg: "Colonists rationed food efficiently.", effect: {food:6}, chance: 0.06, type: "good" },
+  { name: "Earth Refugees", msg: "A shuttle arrived with refugees.", effect: {}, popChange: 2, chance: 0.06, type: "info" },
+  { name: "Water Leak", msg: "A storage tank sprung a leak!", effect: {water:-8}, chance: 0.06, type: "bad" },
 ];
 
 const EARTH_UPDATES = [
@@ -485,7 +580,7 @@ const EARTH_UPDATES = [
 // STATE
 // ============================================================
 let state = null;
-let currentTab = "colony";
+let currentTab = "research";
 
 function newGame(name) {
   return {
@@ -493,12 +588,14 @@ function newGame(name) {
     colonyName: name || "New Hope",
     sol: 1,
     population: 10,
-    morale: 75,
-    resources: { power: 20, food: 50, water: 40, materials: 80, credits: 10 },
-    buildings: { solar_panel: 2, habitat: 1, farm: 1, water_extractor: 1, mine: 0, trading_post: 0 },
+    morale: 70,
+    resources: { power: 30, food: 80, water: 60, materials: 60, credits: 0 },
+    buildings: {},
+    research: {},       // { techId: { started: solNum, progress: 0, completed: false } }
+    activeResearch: null, // techId currently being researched
     eventLog: [],
     earthUpdateIndex: 0,
-    stats: { buildingsBuilt: 0, colonistsLost: 0, eventsSurvived: 0, peakPopulation: 10 }
+    stats: { buildingsBuilt: 0, colonistsLost: 0, eventsSurvived: 0, peakPopulation: 10, techResearched: 0 }
   };
 }
 
@@ -510,9 +607,9 @@ function loadGame() {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) {
     const s = JSON.parse(raw);
-    // Migration
     if ((s.saveVersion || 0) < SAVE_VERSION) {
-      s.saveVersion = SAVE_VERSION;
+      // Migrate v1 saves to v2: reset to new game structure
+      return null; // Old saves incompatible with new design
     }
     return s;
   }
@@ -522,6 +619,23 @@ function loadGame() {
 // ============================================================
 // GAME LOGIC
 // ============================================================
+function isTechCompleted(techId) {
+  return state.research[techId]?.completed === true;
+}
+
+function isTechAvailable(techId) {
+  const tech = RESEARCH[techId];
+  if (!tech) return false;
+  if (isTechCompleted(techId)) return false;
+  if (state.activeResearch === techId) return false;
+  return tech.requires.every(r => isTechCompleted(r));
+}
+
+function isBuildingUnlocked(btype) {
+  const b = BUILDINGS[btype];
+  return b && isTechCompleted(b.requiredTech);
+}
+
 function calcProduction() {
   const prod = { power:0, food:0, water:0, materials:0, credits:0 };
   const cons = { power:0, food:0, water:0, materials:0, credits:0 };
@@ -542,17 +656,40 @@ function calcProduction() {
 }
 
 function getCapacity() {
-  return (state.buildings.habitat || 0) * BUILDINGS.habitat.capacity;
+  const habCount = state.buildings.habitat || 0;
+  // Start with 1 basic landing pod = 12 colonists
+  return 12 + habCount * BUILDINGS.habitat.capacity;
 }
 
 function processTurn() {
   const messages = [];
   const { net } = calcProduction();
 
+  // Apply production
   for (const [r, a] of Object.entries(net)) {
     state.resources[r] = Math.max(0, (state.resources[r] || 0) + a);
   }
 
+  // Research progress
+  if (state.activeResearch) {
+    const tech = RESEARCH[state.activeResearch];
+    if (tech && state.research[state.activeResearch]) {
+      state.research[state.activeResearch].progress++;
+      const prog = state.research[state.activeResearch].progress;
+      if (prog >= tech.solsNeeded) {
+        state.research[state.activeResearch].completed = true;
+        const unlockNames = tech.unlocks.map(u => BUILDINGS[u]?.name || u).join(", ");
+        messages.push({ text: `RESEARCH COMPLETE: ${tech.name}!`, type: "good" });
+        messages.push({ text: `  Unlocked: ${unlockNames}`, type: "good" });
+        state.stats.techResearched++;
+        state.activeResearch = null;
+      } else {
+        messages.push({ text: `Research: ${tech.name} — ${prog}/${tech.solsNeeded} sols`, type: "info" });
+      }
+    }
+  }
+
+  // Crises
   if (state.resources.food <= 0) {
     const lost = Math.floor(Math.random() * Math.max(1, state.population / 5)) + 1;
     state.population = Math.max(0, state.population - lost);
@@ -560,7 +697,6 @@ function processTurn() {
     messages.push({ text: `CRISIS: No food! ${lost} colonist(s) died.`, type: "bad" });
     state.morale = Math.max(0, state.morale - 15);
   }
-
   if (state.resources.water <= 0) {
     const lost = Math.floor(Math.random() * Math.max(1, state.population / 5)) + 1;
     state.population = Math.max(0, state.population - lost);
@@ -568,12 +704,12 @@ function processTurn() {
     messages.push({ text: `CRISIS: No water! ${lost} colonist(s) died.`, type: "bad" });
     state.morale = Math.max(0, state.morale - 15);
   }
-
   if (state.resources.power <= 0) {
-    messages.push({ text: "Power depleted! Reduced capacity.", type: "bad" });
+    messages.push({ text: "Power reserves depleted!", type: "bad" });
     state.morale = Math.max(0, state.morale - 5);
   }
 
+  // Events
   for (const event of EVENTS) {
     if (Math.random() < event.chance) {
       messages.push({ text: `${event.name}: ${event.msg}`, type: event.type });
@@ -588,49 +724,66 @@ function processTurn() {
           state.population += event.popChange;
           messages.push({ text: `  +${event.popChange} colonists arrived`, type: "good" });
         } else {
-          messages.push({ text: `  No room! Build more habitats.`, type: "bad" });
+          messages.push({ text: `  No room for new arrivals!`, type: "bad" });
         }
       }
       state.stats.eventsSurvived++;
     }
   }
 
+  // Growth
   const cap = getCapacity();
-  if (state.morale > 60 && state.population < cap && state.population > 0 && Math.random() < 0.15) {
+  if (state.morale > 60 && state.population < cap && state.population > 0 && Math.random() < 0.1) {
     state.population++;
     messages.push({ text: "A new colonist was born!", type: "good" });
   }
 
+  // Morale
   if (state.resources.food > state.population * 2) state.morale = Math.min(100, state.morale + 2);
   if (state.resources.water > state.population * 2) state.morale = Math.min(100, state.morale + 1);
   if (state.population > cap) {
     state.morale = Math.max(0, state.morale - 5);
-    messages.push({ text: "Overcrowding! Build more habitats.", type: "bad" });
+    messages.push({ text: "Overcrowding! Need more housing.", type: "bad" });
   }
-
   state.stats.peakPopulation = Math.max(state.stats.peakPopulation, state.population);
 
+  // Earth updates
   if (state.sol % 10 === 0 && state.earthUpdateIndex < EARTH_UPDATES.length) {
     messages.push({ text: `EARTH: ${EARTH_UPDATES[state.earthUpdateIndex]}`, type: "earth" });
     state.earthUpdateIndex++;
   }
 
   if (messages.length === 0) {
-    messages.push({ text: "A quiet sol. All systems nominal.", type: "info" });
+    messages.push({ text: "A quiet sol passes. Supplies dwindling.", type: "info" });
   }
 
-  // Add to log (keep last 30)
   state.eventLog.unshift({ sol: state.sol, messages });
   if (state.eventLog.length > 30) state.eventLog.pop();
-
   state.sol++;
   saveGame();
   return messages;
 }
 
+function startResearch(techId) {
+  const tech = RESEARCH[techId];
+  if (!tech || !isTechAvailable(techId)) return;
+  // Check cost
+  for (const [r, c] of Object.entries(tech.cost)) {
+    if ((state.resources[r] || 0) < c) return;
+  }
+  // Pay cost
+  for (const [r, c] of Object.entries(tech.cost)) {
+    state.resources[r] -= c;
+  }
+  state.research[techId] = { started: state.sol, progress: 0, completed: false };
+  state.activeResearch = techId;
+  saveGame();
+  render();
+}
+
 function build(btype) {
   const b = BUILDINGS[btype];
-  if (!b) return;
+  if (!b || !isBuildingUnlocked(btype)) return;
   for (const [r, c] of Object.entries(b.cost)) {
     if ((state.resources[r] || 0) < c) return;
   }
@@ -699,7 +852,7 @@ function generateMapGrid() {
   }
 
   // Place hub at center
-  grid[CENTER][CENTER] = { type: "hub", icon: "🏛️", name: "Command" };
+  grid[CENTER][CENTER] = { type: "hub", icon: "🚀", name: "Landing Pod" };
 
   // Place buildings along spiral, skip center
   let bIdx = 0;
@@ -758,15 +911,13 @@ function renderColonyMap() {
 
   html += `</div></div>`;
 
-  html += `<div class="map-legend">
-    <span>🏛️ Command Hub</span>
-    <span>☀️ Solar</span>
-    <span>🏠 Habitat</span>
-    <span>🌾 Farm</span>
-    <span>💧 Water</span>
-    <span>⛏️ Mine</span>
-    <span>🏪 Trade</span>
-  </div>`;
+  const legendItems = [`<span>🏛️ Landing Pod</span>`];
+  for (const [btype, b] of Object.entries(BUILDINGS)) {
+    if ((state.buildings[btype] || 0) > 0) {
+      legendItems.push(`<span>${b.icon} ${b.name}</span>`);
+    }
+  }
+  html += `<div class="map-legend">${legendItems.join("")}</div>`;
 
   html += `<div class="colony-stats-row">
     <span>Buildings: ${totalBuildings}</span>
@@ -786,6 +937,13 @@ function render() {
   const cap = getCapacity();
   const moraleClass = state.morale >= 70 ? "morale-happy" : state.morale >= 40 ? "morale-uneasy" : "morale-critical";
   const moraleLabel = state.morale >= 70 ? "Happy" : state.morale >= 40 ? "Uneasy" : "Critical";
+
+  // Count available research
+  const researchAvailable = Object.keys(RESEARCH).filter(t => isTechAvailable(t)).length;
+  const researchBadge = researchAvailable > 0 ? ` (${researchAvailable})` : "";
+
+  // Count unlocked buildings
+  const unlockedBuildings = Object.keys(BUILDINGS).filter(b => isBuildingUnlocked(b));
 
   let html = `
     <div class="header">
@@ -808,7 +966,7 @@ function render() {
     </div>
 
     <div class="panel">
-      <div class="panel-title">Resources</div>
+      <div class="panel-title">Resources${Object.values(state.buildings).reduce((a,b)=>a+b,0) === 0 ? ' — Earth Supplies Only' : ''}</div>
       ${Object.entries(RES_META).map(([r, meta]) => {
         const val = state.resources[r] || 0;
         const n = net[r];
@@ -831,65 +989,108 @@ function render() {
     </div>
 
     <div class="tabs">
+      <div class="tab ${currentTab==='research'?'active':''}" onclick="switchTab('research')">🔬 Research${researchBadge}</div>
       <div class="tab ${currentTab==='colony'?'active':''}" onclick="switchTab('colony')">🏗 Build</div>
-      <div class="tab ${currentTab==='map'?'active':''}" onclick="switchTab('map')">🗺 Colony</div>
+      <div class="tab ${currentTab==='map'?'active':''}" onclick="switchTab('map')">🗺 Map</div>
       <div class="tab ${currentTab==='log'?'active':''}" onclick="switchTab('log')">📋 Log</div>
-      <div class="tab ${currentTab==='stats'?'active':''}" onclick="switchTab('stats')">📊 Stats</div>
     </div>
   `;
 
-  if (currentTab === "colony") {
-    html += `<div class="panel"><div class="panel-title">Build</div><div class="build-grid">`;
-    for (const [btype, b] of Object.entries(BUILDINGS)) {
-      const canAfford = Object.entries(b.cost).every(([r,c]) => (state.resources[r]||0) >= c);
-      const costStr = Object.entries(b.cost).map(([r,c]) => `${c} ${r}`).join(", ");
-      const effects = [];
-      for (const [r,v] of Object.entries(b.production||{})) effects.push(`+${v} ${r}`);
-      if (b.capacity) effects.push(`+${b.capacity} housing`);
-      html += `
-        <button class="build-btn ${canAfford?'':'cant-afford'}" onclick="build('${btype}')">
-          <div class="build-icon">${b.icon}</div>
-          <div class="build-name">${b.name}</div>
-          <div class="build-cost">${costStr}</div>
-          <div class="build-effect">${effects.join(", ")}</div>
-          <div class="build-count">Owned: ${state.buildings[btype]||0}</div>
-        </button>`;
+  // RESEARCH TAB
+  if (currentTab === "research") {
+    html += `<div class="panel"><div class="panel-title">Research Lab</div>`;
+    if (state.activeResearch) {
+      const tech = RESEARCH[state.activeResearch];
+      const prog = state.research[state.activeResearch]?.progress || 0;
+      const pct = (prog / tech.solsNeeded) * 100;
+      html += `<div class="research-card researching">
+        <div class="research-name">${tech.icon} ${tech.name}</div>
+        <div class="research-desc">${tech.desc}</div>
+        <div class="research-progress"><div class="research-progress-bar" style="width:${pct}%"></div></div>
+        <div class="research-status">Researching... ${prog}/${tech.solsNeeded} sols</div>
+      </div>`;
+    } else {
+      html += `<div style="font-size:11px;color:var(--dim);margin-bottom:8px">Select a technology to research. Your colonists' survival depends on it.</div>`;
     }
-    html += `</div></div>`;
+
+    for (const [techId, tech] of Object.entries(RESEARCH)) {
+      if (isTechCompleted(techId)) {
+        const unlockNames = tech.unlocks.map(u => BUILDINGS[u]?.name || u).join(", ");
+        html += `<div class="research-card completed">
+          <div class="research-name">${tech.icon} ${tech.name} ✓</div>
+          <div class="research-unlocks">Unlocked: ${unlockNames}</div>
+        </div>`;
+      } else if (state.activeResearch === techId) {
+        // Already shown above
+      } else if (isTechAvailable(techId)) {
+        const canAfford = Object.entries(tech.cost).every(([r,c]) => (state.resources[r]||0) >= c);
+        const costStr = Object.entries(tech.cost).map(([r,c]) => `${c} ${r}`).join(", ");
+        const unlockNames = tech.unlocks.map(u => BUILDINGS[u]?.name || u).join(", ");
+        html += `<div class="research-card available ${canAfford?'':'cant-afford'}" onclick="startResearch('${techId}')">
+          <div class="research-name">${tech.icon} ${tech.name}</div>
+          <div class="research-desc">${tech.flavor}</div>
+          <div class="research-cost">Cost: ${costStr} · ${tech.solsNeeded} sols</div>
+          <div class="research-unlocks">Unlocks: ${unlockNames}</div>
+        </div>`;
+      } else {
+        const reqNames = tech.requires.filter(r => !isTechCompleted(r)).map(r => RESEARCH[r]?.name || r).join(", ");
+        html += `<div class="research-card locked">
+          <div class="research-name">${tech.icon} ${tech.name} 🔒</div>
+          <div class="research-desc">${tech.desc}</div>
+          <div class="research-cost">Requires: ${reqNames}</div>
+        </div>`;
+      }
+    }
+    html += `</div>`;
   }
 
+  // BUILD TAB
+  if (currentTab === "colony") {
+    html += `<div class="panel"><div class="panel-title">Build</div>`;
+    if (unlockedBuildings.length === 0) {
+      html += `<div style="font-size:12px;color:var(--dim);padding:20px 0;text-align:center">
+        No buildings available yet.<br>Research new technology first! 🔬
+      </div>`;
+    } else {
+      html += `<div class="build-grid">`;
+      for (const btype of unlockedBuildings) {
+        const b = BUILDINGS[btype];
+        const canAfford = Object.entries(b.cost).every(([r,c]) => (state.resources[r]||0) >= c);
+        const costStr = Object.entries(b.cost).map(([r,c]) => `${c} ${r}`).join(", ");
+        const effects = [];
+        for (const [r,v] of Object.entries(b.production||{})) effects.push(`+${v} ${r}`);
+        if (b.capacity) effects.push(`+${b.capacity} housing`);
+        html += `
+          <button class="build-btn ${canAfford?'':'cant-afford'}" onclick="build('${btype}')">
+            <div class="build-icon">${b.icon}</div>
+            <div class="build-name">${b.name}</div>
+            <div class="build-cost">${costStr}</div>
+            <div class="build-effect">${effects.join(", ")}</div>
+            <div class="build-count">Owned: ${state.buildings[btype]||0}</div>
+          </button>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  // MAP TAB
   if (currentTab === "map") {
     html += renderColonyMap();
   }
 
+  // LOG TAB
   if (currentTab === "log") {
     html += `<div class="panel"><div class="panel-title">Event Log</div><div class="event-log">`;
-    for (const entry of state.eventLog.slice(0, 15)) {
+    for (const entry of state.eventLog.slice(0, 20)) {
       html += `<div class="event"><strong>Sol ${entry.sol}</strong><br>`;
       for (const m of entry.messages) {
         html += `<span class="event-${m.type}">${m.text}</span><br>`;
       }
       html += `</div>`;
     }
-    if (state.eventLog.length === 0) html += `<div class="event" style="color:var(--dim)">No events yet.</div>`;
+    if (state.eventLog.length === 0) html += `<div class="event" style="color:var(--dim)">No events yet. Advance to the next sol.</div>`;
     html += `</div></div>`;
-  }
-
-  if (currentTab === "stats") {
-    html += `
-      <div class="panel">
-        <div class="panel-title">Colony Statistics</div>
-        <div style="font-size:12px;line-height:2">
-          Current Sol: <strong>${state.sol}</strong><br>
-          Population: <strong>${state.population}</strong><br>
-          Peak Population: <strong>${state.stats.peakPopulation}</strong><br>
-          Colonists Lost: <strong>${state.stats.colonistsLost}</strong><br>
-          Buildings Built: <strong>${state.stats.buildingsBuilt}</strong><br>
-          Events Survived: <strong>${state.stats.eventsSurvived}</strong><br>
-          Total Buildings: <strong>${Object.values(state.buildings).reduce((a,b)=>a+b,0)}</strong><br>
-          Save Version: <strong>${state.saveVersion}</strong>
-        </div>
-      </div>`;
   }
 
   document.getElementById("app").innerHTML = html;
@@ -910,9 +1111,11 @@ function renderIntro() {
       <div class="subtitle">Space Colony Survival</div>
       <div class="lore">
         The year is 2087. Earth is dying. Rising seas, toxic air, and resource wars
-        have pushed humanity to the brink. You've been chosen to lead the first
-        permanent colony on Mars.<br><br>
-        The fate of the human race rests on your shoulders.
+        have pushed humanity to the brink.<br><br>
+        You've landed on Mars with 10 colonists and basic supplies from Earth.
+        No farms. No mines. No power grid. Just crates of food, water, and materials.<br><br>
+        Research new technologies. Build what you need to survive.
+        Your supplies won't last forever.
       </div>
       ${continueBtn}
       <input type="text" id="colonyName" placeholder="Name your colony..." maxlength="20">
@@ -930,8 +1133,9 @@ function renderGameOver() {
       </p>
       <div class="stat-line">Peak Population: ${state.stats.peakPopulation}</div>
       <div class="stat-line">Colonists Lost: ${state.stats.colonistsLost}</div>
-      <div class="stat-line">Events Survived: ${state.stats.eventsSurvived}</div>
+      <div class="stat-line">Tech Researched: ${state.stats.techResearched}</div>
       <div class="stat-line">Buildings Built: ${state.stats.buildingsBuilt}</div>
+      <div class="stat-line">Events Survived: ${state.stats.eventsSurvived}</div>
       <br>
       <button class="start-btn" onclick="resetGame()">TRY AGAIN</button>
     </div>`;
