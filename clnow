@@ -1,3 +1,8 @@
 #!/bin/bash
-# EXODUS - Space Colony Survival
-python exodus.py
+# EXODUS - Space Colony Survival (Web App)
+# Starts a local web server and opens the game in your browser
+echo "Starting EXODUS..."
+echo "Opening in your browser..."
+termux-open-url http://localhost:8000/exodus.html &
+cd ~/Testingonetwothree
+python -m http.server 8000

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e1a">
+<title>EXODUS — Space Colony</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0e1a;
+  --panel: #111827;
+  --border: #1e2a3a;
+  --text: #e0e7ff;
+  --dim: #6b7fa3;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --orange: #f97316;
+  --cyan: #06b6d4;
+  --purple: #a855f7;
+}
+body {
+  font-family: 'Courier New', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.stars {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 40px 70px, #fff, transparent),
+    radial-gradient(1px 1px at 50px 160px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+    radial-gradient(1px 1px at 160px 120px, #fff, transparent),
+    radial-gradient(1px 1px at 200px 50px, #ccc, transparent),
+    radial-gradient(1px 1px at 250px 190px, #fff, transparent),
+    radial-gradient(1px 1px at 280px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 320px 140px, #ccc, transparent);
+  background-repeat: repeat;
+  background-size: 340px 200px;
+  opacity: 0.3;
+  z-index: 0;
+  pointer-events: none;
+}
+#app { position: relative; z-index: 1; max-width: 500px; margin: 0 auto; padding: 8px; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.header h1 { font-size: 20px; letter-spacing: 6px; color: var(--accent); }
+.header .sol { font-size: 13px; color: var(--dim); margin-top: 4px; }
+.colony-name { font-size: 14px; color: var(--cyan); margin-top: 2px; }
+
+/* Panels */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.panel-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+/* Resources */
+.resource-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.resource-icon { font-size: 16px; width: 28px; text-align: center; }
+.resource-name { font-size: 11px; color: var(--dim); width: 65px; }
+.resource-bar-bg {
+  flex: 1;
+  height: 14px;
+  background: #1a2332;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0 8px;
+  position: relative;
+}
+.resource-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.resource-value {
+  font-size: 11px;
+  width: 70px;
+  text-align: right;
+  white-space: nowrap;
+}
+.net-positive { color: var(--green); }
+.net-negative { color: var(--red); }
+
+/* Population & Morale */
+.pop-morale {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pop-morale .panel { flex: 1; text-align: center; }
+.stat-big { font-size: 28px; font-weight: bold; }
+.stat-label { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+.stat-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.morale-happy { color: var(--green); }
+.morale-uneasy { color: var(--yellow); }
+.morale-critical { color: var(--red); }
+
+/* Colony Map */
+.colony-map {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.map-cell {
+  aspect-ratio: 1;
+  background: #0d1320;
+  border: 1px solid #1a2332;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.map-cell.occupied { background: #141e30; border-color: var(--border); }
+
+/* Buildings */
+.build-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.build-btn {
+  background: #141e30;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.build-btn:active { transform: scale(0.97); }
+.build-btn:hover { border-color: var(--accent); }
+.build-btn.cant-afford { opacity: 0.4; }
+.build-icon { font-size: 20px; }
+.build-name { font-weight: bold; font-size: 12px; margin: 2px 0; }
+.build-cost { color: var(--dim); font-size: 10px; }
+.build-effect { color: var(--green); font-size: 10px; }
+.build-count { color: var(--cyan); font-size: 10px; }
+
+/* Event Log */
+.event-log {
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.event-log .event {
+  padding: 4px 0;
+  border-bottom: 1px solid #1a2332;
+}
+.event-log .event:last-child { border: none; }
+.event-good { color: var(--green); }
+.event-bad { color: var(--red); }
+.event-info { color: var(--cyan); }
+.event-earth { color: var(--orange); }
+
+/* Action Buttons */
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.action-btn {
+  flex: 1;
+  padding: 14px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.action-btn:active { transform: scale(0.97); }
+.action-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.action-btn.primary:active { background: #2563eb; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tab {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-family: inherit;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.tab.active { color: var(--accent); border-color: var(--accent); }
+
+/* Intro screen */
+.intro {
+  text-align: center;
+  padding: 40px 20px;
+}
+.intro h1 { font-size: 32px; letter-spacing: 8px; color: var(--accent); margin-bottom: 8px; }
+.intro .subtitle { color: var(--dim); font-size: 13px; margin-bottom: 30px; }
+.intro .lore { color: var(--dim); font-size: 12px; line-height: 1.8; margin-bottom: 30px; text-align: left; }
+.intro input {
+  background: #141e30;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.intro input::placeholder { color: var(--dim); }
+.intro input:focus { outline: none; border-color: var(--accent); }
+.start-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.start-btn:active { background: #2563eb; }
+
+/* Game over */
+.gameover { text-align: center; padding: 40px 20px; }
+.gameover h1 { color: var(--red); font-size: 24px; letter-spacing: 4px; margin-bottom: 16px; }
+.gameover .stat-line { color: var(--dim); font-size: 13px; margin: 6px 0; }
+
+/* Turn result overlay */
+.turn-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(10, 14, 26, 0.92);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+}
+.turn-overlay.show { display: flex; }
+.turn-content {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 400px;
+  width: 90%;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.turn-content h2 { font-size: 16px; color: var(--accent); margin-bottom: 12px; text-align: center; }
+.turn-content .turn-msg { font-size: 12px; line-height: 1.7; margin-bottom: 12px; }
+.turn-dismiss {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app"></div>
+
+<div class="turn-overlay" id="turnOverlay">
+  <div class="turn-content">
+    <h2 id="turnTitle">Sol Report</h2>
+    <div class="turn-msg" id="turnMessages"></div>
+    <button class="turn-dismiss" onclick="dismissTurn()">Continue</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GAME DATA
+// ============================================================
+const SAVE_KEY = "exodus_save";
+const SAVE_VERSION = 1;
+
+const BUILDINGS = {
+  solar_panel: {
+    name: "Solar Panel", icon: "☀️",
+    cost: { materials: 20 },
+    production: { power: 5 }, consumption: {},
+    desc: "Generates power from sunlight"
+  },
+  habitat: {
+    name: "Habitat", icon: "🏠",
+    cost: { materials: 40 },
+    production: {}, consumption: { power: 2 },
+    capacity: 10,
+    desc: "Houses 10 colonists"
+  },
+  farm: {
+    name: "Farm", icon: "🌾",
+    cost: { materials: 30 },
+    production: { food: 8 }, consumption: { power: 3, water: 2 },
+    desc: "Grows food with hydroponics"
+  },
+  water_extractor: {
+    name: "Water Ext.", icon: "💧",
+    cost: { materials: 25 },
+    production: { water: 6 }, consumption: { power: 2 },
+    desc: "Extracts water from ice"
+  },
+  mine: {
+    name: "Mine", icon: "⛏️",
+    cost: { materials: 35 },
+    production: { materials: 4 }, consumption: { power: 3 },
+    desc: "Mines raw materials"
+  },
+  trading_post: {
+    name: "Trade Post", icon: "🏪",
+    cost: { materials: 50 },
+    production: { credits: 3 }, consumption: { power: 2 },
+    desc: "Generates credits"
+  }
+};
+
+const RES_META = {
+  power:     { icon: "⚡", color: "#eab308", max: 200 },
+  food:      { icon: "🌾", color: "#22c55e", max: 200 },
+  water:     { icon: "💧", color: "#3b82f6", max: 200 },
+  materials: { icon: "🪨", color: "#f97316", max: 300 },
+  credits:   { icon: "💰", color: "#a855f7", max: 200 }
+};
+
+const EVENTS = [
+  { name: "Dust Storm", msg: "A massive dust storm reduces solar output!", effect: {power:-10}, chance: 0.08, type: "bad" },
+  { name: "Meteor Shower", msg: "A meteor shower damages structures!", effect: {materials:-15}, chance: 0.05, type: "bad" },
+  { name: "Ice Deposit Found", msg: "Surveyors discovered a rich ice deposit!", effect: {water:20}, chance: 0.07, type: "good" },
+  { name: "Supply Drop", msg: "Earth sent emergency supplies!", effect: {materials:25, food:15}, chance: 0.06, type: "good" },
+  { name: "Solar Flare", msg: "A solar flare temporarily boosts panel output!", effect: {power:15}, chance: 0.05, type: "good" },
+  { name: "Equipment Failure", msg: "A critical system malfunctioned.", effect: {materials:-10, power:-5}, chance: 0.07, type: "bad" },
+  { name: "Colonist Ingenuity", msg: "Colonists improved food production!", effect: {food:12}, chance: 0.06, type: "good" },
+  { name: "Earth Refugees", msg: "More refugees arriving from Earth.", effect: {}, popChange: 3, chance: 0.08, type: "info" },
+  { name: "Mineral Vein", msg: "Miners struck a rich mineral vein!", effect: {materials:30}, chance: 0.05, type: "good" },
+  { name: "Water Contamination", msg: "A water tank was contaminated!", effect: {water:-12}, chance: 0.06, type: "bad" },
+];
+
+const EARTH_UPDATES = [
+  "Earth's temperature rose another 0.3°C. Coastal cities flooding.",
+  "Political tensions over space funding escalate worldwide.",
+  "Climate refugees overwhelm borders. Chaos spreads.",
+  "Earth's last coral reef declared dead.",
+  "UN ratifies the Exodus Protocol. Mars is humanity's priority.",
+  "Food shortages across South Asia. Rationing begins.",
+  "Massive wildfires devastate North America.",
+  "Earth's magnetic field weakening. Scientists alarmed.",
+  "First orbital evacuation shuttle under construction.",
+  "Global birth rates plummet as hope fades.",
+  "Underground bunker cities proposed on Earth.",
+  "Antarctic ice sheet collapse accelerates.",
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = null;
+let currentTab = "colony";
+
+function newGame(name) {
+  return {
+    saveVersion: SAVE_VERSION,
+    colonyName: name || "New Hope",
+    sol: 1,
+    population: 10,
+    morale: 75,
+    resources: { power: 20, food: 50, water: 40, materials: 80, credits: 10 },
+    buildings: { solar_panel: 2, habitat: 1, farm: 1, water_extractor: 1, mine: 0, trading_post: 0 },
+    eventLog: [],
+    earthUpdateIndex: 0,
+    stats: { buildingsBuilt: 0, colonistsLost: 0, eventsSurvived: 0, peakPopulation: 10 }
+  };
+}
+
+function saveGame() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    const s = JSON.parse(raw);
+    // Migration
+    if ((s.saveVersion || 0) < SAVE_VERSION) {
+      s.saveVersion = SAVE_VERSION;
+    }
+    return s;
+  }
+  return null;
+}
+
+// ============================================================
+// GAME LOGIC
+// ============================================================
+function calcProduction() {
+  const prod = { power:0, food:0, water:0, materials:0, credits:0 };
+  const cons = { power:0, food:0, water:0, materials:0, credits:0 };
+
+  for (const [btype, count] of Object.entries(state.buildings)) {
+    if (count > 0 && BUILDINGS[btype]) {
+      const b = BUILDINGS[btype];
+      for (const [r, a] of Object.entries(b.production || {})) prod[r] += a * count;
+      for (const [r, a] of Object.entries(b.consumption || {})) cons[r] += a * count;
+    }
+  }
+  cons.food += state.population * 0.5;
+  cons.water += state.population * 0.3;
+
+  const net = {};
+  for (const r in prod) net[r] = prod[r] - cons[r];
+  return { prod, cons, net };
+}
+
+function getCapacity() {
+  return (state.buildings.habitat || 0) * BUILDINGS.habitat.capacity;
+}
+
+function processTurn() {
+  const messages = [];
+  const { net } = calcProduction();
+
+  for (const [r, a] of Object.entries(net)) {
+    state.resources[r] = Math.max(0, (state.resources[r] || 0) + a);
+  }
+
+  if (state.resources.food <= 0) {
+    const lost = Math.floor(Math.random() * Math.max(1, state.population / 5)) + 1;
+    state.population = Math.max(0, state.population - lost);
+    state.stats.colonistsLost += lost;
+    messages.push({ text: `CRISIS: No food! ${lost} colonist(s) died.`, type: "bad" });
+    state.morale = Math.max(0, state.morale - 15);
+  }
+
+  if (state.resources.water <= 0) {
+    const lost = Math.floor(Math.random() * Math.max(1, state.population / 5)) + 1;
+    state.population = Math.max(0, state.population - lost);
+    state.stats.colonistsLost += lost;
+    messages.push({ text: `CRISIS: No water! ${lost} colonist(s) died.`, type: "bad" });
+    state.morale = Math.max(0, state.morale - 15);
+  }
+
+  if (state.resources.power <= 0) {
+    messages.push({ text: "Power depleted! Reduced capacity.", type: "bad" });
+    state.morale = Math.max(0, state.morale - 5);
+  }
+
+  for (const event of EVENTS) {
+    if (Math.random() < event.chance) {
+      messages.push({ text: `${event.name}: ${event.msg}`, type: event.type });
+      for (const [r, a] of Object.entries(event.effect || {})) {
+        state.resources[r] = Math.max(0, (state.resources[r] || 0) + a);
+        const sign = a > 0 ? "+" : "";
+        messages.push({ text: `  ${r}: ${sign}${a}`, type: a > 0 ? "good" : "bad" });
+      }
+      if (event.popChange) {
+        const cap = getCapacity();
+        if (state.population + event.popChange <= cap) {
+          state.population += event.popChange;
+          messages.push({ text: `  +${event.popChange} colonists arrived`, type: "good" });
+        } else {
+          messages.push({ text: `  No room! Build more habitats.`, type: "bad" });
+        }
+      }
+      state.stats.eventsSurvived++;
+    }
+  }
+
+  const cap = getCapacity();
+  if (state.morale > 60 && state.population < cap && state.population > 0 && Math.random() < 0.15) {
+    state.population++;
+    messages.push({ text: "A new colonist was born!", type: "good" });
+  }
+
+  if (state.resources.food > state.population * 2) state.morale = Math.min(100, state.morale + 2);
+  if (state.resources.water > state.population * 2) state.morale = Math.min(100, state.morale + 1);
+  if (state.population > cap) {
+    state.morale = Math.max(0, state.morale - 5);
+    messages.push({ text: "Overcrowding! Build more habitats.", type: "bad" });
+  }
+
+  state.stats.peakPopulation = Math.max(state.stats.peakPopulation, state.population);
+
+  if (state.sol % 10 === 0 && state.earthUpdateIndex < EARTH_UPDATES.length) {
+    messages.push({ text: `EARTH: ${EARTH_UPDATES[state.earthUpdateIndex]}`, type: "earth" });
+    state.earthUpdateIndex++;
+  }
+
+  if (messages.length === 0) {
+    messages.push({ text: "A quiet sol. All systems nominal.", type: "info" });
+  }
+
+  // Add to log (keep last 30)
+  state.eventLog.unshift({ sol: state.sol, messages });
+  if (state.eventLog.length > 30) state.eventLog.pop();
+
+  state.sol++;
+  saveGame();
+  return messages;
+}
+
+function build(btype) {
+  const b = BUILDINGS[btype];
+  if (!b) return;
+  for (const [r, c] of Object.entries(b.cost)) {
+    if ((state.resources[r] || 0) < c) return;
+  }
+  for (const [r, c] of Object.entries(b.cost)) {
+    state.resources[r] -= c;
+  }
+  state.buildings[btype] = (state.buildings[btype] || 0) + 1;
+  state.stats.buildingsBuilt++;
+  saveGame();
+  render();
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function render() {
+  if (!state) { renderIntro(); return; }
+  if (state.population <= 0) { renderGameOver(); return; }
+
+  const { net } = calcProduction();
+  const cap = getCapacity();
+  const moraleClass = state.morale >= 70 ? "morale-happy" : state.morale >= 40 ? "morale-uneasy" : "morale-critical";
+  const moraleLabel = state.morale >= 70 ? "Happy" : state.morale >= 40 ? "Uneasy" : "Critical";
+
+  let html = `
+    <div class="header">
+      <h1>EXODUS</h1>
+      <div class="colony-name">${state.colonyName} Colony</div>
+      <div class="sol">Sol ${state.sol} · Population ${state.population}/${cap}</div>
+    </div>
+
+    <div class="pop-morale">
+      <div class="panel">
+        <div class="stat-big">${state.population}</div>
+        <div class="stat-label">Colonists</div>
+        <div class="stat-sub">Capacity: ${cap}</div>
+      </div>
+      <div class="panel">
+        <div class="stat-big ${moraleClass}">${state.morale}%</div>
+        <div class="stat-label">Morale</div>
+        <div class="stat-sub">${moraleLabel}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Resources</div>
+      ${Object.entries(RES_META).map(([r, meta]) => {
+        const val = state.resources[r] || 0;
+        const n = net[r];
+        const pct = Math.min(100, (val / meta.max) * 100);
+        const netStr = n >= 0 ? `+${n.toFixed(1)}` : n.toFixed(1);
+        const netClass = n >= 0 ? "net-positive" : "net-negative";
+        return `<div class="resource-row">
+          <div class="resource-icon">${meta.icon}</div>
+          <div class="resource-name">${r}</div>
+          <div class="resource-bar-bg">
+            <div class="resource-bar" style="width:${pct}%;background:${meta.color}"></div>
+          </div>
+          <div class="resource-value">${Math.floor(val)} <span class="${netClass}">${netStr}</span></div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="actions">
+      <button class="action-btn primary" onclick="nextSol()">⏭ Next Sol</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab ${currentTab==='colony'?'active':''}" onclick="switchTab('colony')">🏗 Build</div>
+      <div class="tab ${currentTab==='map'?'active':''}" onclick="switchTab('map')">🗺 Colony</div>
+      <div class="tab ${currentTab==='log'?'active':''}" onclick="switchTab('log')">📋 Log</div>
+      <div class="tab ${currentTab==='stats'?'active':''}" onclick="switchTab('stats')">📊 Stats</div>
+    </div>
+  `;
+
+  if (currentTab === "colony") {
+    html += `<div class="panel"><div class="panel-title">Build</div><div class="build-grid">`;
+    for (const [btype, b] of Object.entries(BUILDINGS)) {
+      const canAfford = Object.entries(b.cost).every(([r,c]) => (state.resources[r]||0) >= c);
+      const costStr = Object.entries(b.cost).map(([r,c]) => `${c} ${r}`).join(", ");
+      const effects = [];
+      for (const [r,v] of Object.entries(b.production||{})) effects.push(`+${v} ${r}`);
+      if (b.capacity) effects.push(`+${b.capacity} housing`);
+      html += `
+        <button class="build-btn ${canAfford?'':'cant-afford'}" onclick="build('${btype}')">
+          <div class="build-icon">${b.icon}</div>
+          <div class="build-name">${b.name}</div>
+          <div class="build-cost">${costStr}</div>
+          <div class="build-effect">${effects.join(", ")}</div>
+          <div class="build-count">Owned: ${state.buildings[btype]||0}</div>
+        </button>`;
+    }
+    html += `</div></div>`;
+  }
+
+  if (currentTab === "map") {
+    html += `<div class="panel"><div class="panel-title">Colony Map</div><div class="colony-map">`;
+    const cells = [];
+    for (const [btype, count] of Object.entries(state.buildings)) {
+      for (let i = 0; i < count; i++) cells.push(BUILDINGS[btype]?.icon || "?");
+    }
+    for (let i = 0; i < 24; i++) {
+      if (i < cells.length) {
+        html += `<div class="map-cell occupied">${cells[i]}</div>`;
+      } else {
+        html += `<div class="map-cell"></div>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+
+  if (currentTab === "log") {
+    html += `<div class="panel"><div class="panel-title">Event Log</div><div class="event-log">`;
+    for (const entry of state.eventLog.slice(0, 15)) {
+      html += `<div class="event"><strong>Sol ${entry.sol}</strong><br>`;
+      for (const m of entry.messages) {
+        html += `<span class="event-${m.type}">${m.text}</span><br>`;
+      }
+      html += `</div>`;
+    }
+    if (state.eventLog.length === 0) html += `<div class="event" style="color:var(--dim)">No events yet.</div>`;
+    html += `</div></div>`;
+  }
+
+  if (currentTab === "stats") {
+    html += `
+      <div class="panel">
+        <div class="panel-title">Colony Statistics</div>
+        <div style="font-size:12px;line-height:2">
+          Current Sol: <strong>${state.sol}</strong><br>
+          Population: <strong>${state.population}</strong><br>
+          Peak Population: <strong>${state.stats.peakPopulation}</strong><br>
+          Colonists Lost: <strong>${state.stats.colonistsLost}</strong><br>
+          Buildings Built: <strong>${state.stats.buildingsBuilt}</strong><br>
+          Events Survived: <strong>${state.stats.eventsSurvived}</strong><br>
+          Total Buildings: <strong>${Object.values(state.buildings).reduce((a,b)=>a+b,0)}</strong><br>
+          Save Version: <strong>${state.saveVersion}</strong>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("app").innerHTML = html;
+}
+
+function renderIntro() {
+  const saved = loadGame();
+  let continueBtn = "";
+  if (saved) {
+    continueBtn = `
+      <button class="start-btn" onclick="continueGame()" style="margin-bottom:12px;background:#22c55e">
+        CONTINUE — ${saved.colonyName} (Sol ${saved.sol})
+      </button>`;
+  }
+  document.getElementById("app").innerHTML = `
+    <div class="intro">
+      <h1>EXODUS</h1>
+      <div class="subtitle">Space Colony Survival</div>
+      <div class="lore">
+        The year is 2087. Earth is dying. Rising seas, toxic air, and resource wars
+        have pushed humanity to the brink. You've been chosen to lead the first
+        permanent colony on Mars.<br><br>
+        The fate of the human race rests on your shoulders.
+      </div>
+      ${continueBtn}
+      <input type="text" id="colonyName" placeholder="Name your colony..." maxlength="20">
+      <button class="start-btn" onclick="startGame()">NEW COLONY</button>
+    </div>`;
+}
+
+function renderGameOver() {
+  document.getElementById("app").innerHTML = `
+    <div class="gameover">
+      <h1>COLONY LOST</h1>
+      <p style="color:var(--dim);margin-bottom:20px">
+        ${state.colonyName} fell silent on Sol ${state.sol}.<br>
+        The last colonists perished far from home.
+      </p>
+      <div class="stat-line">Peak Population: ${state.stats.peakPopulation}</div>
+      <div class="stat-line">Colonists Lost: ${state.stats.colonistsLost}</div>
+      <div class="stat-line">Events Survived: ${state.stats.eventsSurvived}</div>
+      <div class="stat-line">Buildings Built: ${state.stats.buildingsBuilt}</div>
+      <br>
+      <button class="start-btn" onclick="resetGame()">TRY AGAIN</button>
+    </div>`;
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function startGame() {
+  const name = document.getElementById("colonyName").value.trim() || "New Hope";
+  state = newGame(name);
+  saveGame();
+  render();
+}
+
+function continueGame() {
+  state = loadGame();
+  render();
+}
+
+function resetGame() {
+  localStorage.removeItem(SAVE_KEY);
+  state = null;
+  render();
+}
+
+function nextSol() {
+  const messages = processTurn();
+  // Show turn overlay
+  document.getElementById("turnTitle").textContent = `Sol ${state.sol - 1} Report`;
+  let html = "";
+  for (const m of messages) {
+    html += `<div class="event-${m.type}">${m.text}</div>`;
+  }
+  document.getElementById("turnMessages").innerHTML = html;
+  document.getElementById("turnOverlay").classList.add("show");
+}
+
+function dismissTurn() {
+  document.getElementById("turnOverlay").classList.remove("show");
+  if (state.population <= 0) {
+    renderGameOver();
+  } else {
+    render();
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  render();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+state = loadGame();
+render();
+</script>
+</body>
+</html>
