@@ -122,60 +122,57 @@ body {
 .morale-uneasy { color: var(--yellow); }
 .morale-critical { color: var(--red); }
 
-/* Colony Map */
+/* Colony Map - Mars Red */
 .colony-map-wrap {
   position: relative;
-  overflow: auto;
-  max-height: 400px;
+  overflow: hidden;
   border-radius: 6px;
-  margin-top: 8px;
-  -webkit-overflow-scrolling: touch;
+  margin-bottom: 8px;
+  background: #1a0c08;
 }
 .colony-map {
   display: grid;
-  grid-template-columns: repeat(12, 36px);
-  grid-template-rows: repeat(12, 36px);
+  grid-template-columns: repeat(12, 1fr);
   gap: 2px;
   padding: 4px;
-  background: #080c14;
   border-radius: 6px;
   min-width: fit-content;
 }
 .map-cell {
-  width: 36px; height: 36px;
+  aspect-ratio: 1;
   border-radius: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 14px;
   position: relative;
   transition: all 0.3s;
 }
 .map-terrain {
-  background: #12181f;
-  border: 1px solid #1a2030;
+  background: #2a1510;
+  border: 1px solid #3a2018;
 }
 .map-terrain.rock {
-  background: #181e28;
-  border-color: #252d3a;
+  background: #3d2218;
+  border-color: #4a2a1e;
 }
 .map-terrain.rock::after {
   content: "·";
-  color: #2a3444;
+  color: #5a3828;
   font-size: 14px;
 }
 .map-terrain.crater {
-  background: #0e1218;
-  border-color: #1a2030;
+  background: #1a0e08;
+  border-color: #2a1810;
   border-radius: 50%;
 }
 .map-building {
-  background: #141e30;
-  border: 1px solid #2a3a50;
+  background: #1e1410;
+  border: 1px solid #4a3020;
   animation: buildPulse 1s ease-out;
 }
 .map-building.hub {
-  background: #1a2844;
+  background: #1a1828;
   border-color: var(--accent);
   box-shadow: 0 0 8px rgba(59,130,246,0.3);
 }
@@ -183,15 +180,15 @@ body {
   position: absolute;
   bottom: -1px;
   right: 1px;
-  font-size: 7px;
-  color: var(--dim);
+  font-size: 6px;
+  color: #9bb0d0;
   background: rgba(0,0,0,0.6);
   padding: 0 2px;
   border-radius: 2px;
 }
 .map-path {
-  background: #161e28;
-  border: 1px dashed #1e2a3a;
+  background: #2e1c14;
+  border: 1px dashed #3a2418;
 }
 .map-legend {
   display: flex;
@@ -214,6 +211,69 @@ body {
 @keyframes buildPulse {
   0% { box-shadow: 0 0 12px rgba(59,130,246,0.6); transform: scale(1.1); }
   100% { box-shadow: none; transform: scale(1); }
+}
+
+/* Event Animations */
+.map-event-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.anim-dust-storm {
+  animation: dustStorm 600ms ease-out forwards;
+}
+@keyframes dustStorm {
+  0% { background: transparent; }
+  20% { background: linear-gradient(90deg, transparent, rgba(180,100,40,0.4), transparent); background-size: 200% 100%; }
+  50% { background: linear-gradient(90deg, transparent, rgba(180,100,40,0.5), rgba(140,80,30,0.3), transparent); }
+  100% { background: transparent; }
+}
+.anim-meteor {
+  animation: meteorShower 600ms ease-out forwards;
+}
+@keyframes meteorShower {
+  0% { background: transparent; }
+  15% { background: radial-gradient(2px 2px at 20% 10%, #fff, transparent), radial-gradient(2px 2px at 60% 30%, #ff8, transparent), radial-gradient(2px 2px at 80% 15%, #fff, transparent); }
+  40% { background: radial-gradient(2px 2px at 30% 50%, #ff8, transparent), radial-gradient(2px 2px at 70% 60%, #fff, transparent), radial-gradient(3px 3px at 50% 40%, #f84, transparent); }
+  100% { background: transparent; }
+}
+.anim-explosion {
+  animation: explosion 500ms ease-out forwards;
+}
+@keyframes explosion {
+  0% { background: transparent; }
+  20% { background: rgba(255,60,30,0.35); }
+  50% { background: rgba(255,100,30,0.2); }
+  100% { background: transparent; }
+}
+.anim-supply-drop {
+  animation: supplyDrop 600ms ease-out forwards;
+}
+@keyframes supplyDrop {
+  0% { background: transparent; }
+  30% { background: rgba(34,197,94,0.25); }
+  60% { background: rgba(34,197,94,0.15); }
+  100% { background: transparent; }
+}
+.anim-solar-flare {
+  animation: solarFlare 500ms ease-out forwards;
+}
+@keyframes solarFlare {
+  0% { background: transparent; }
+  25% { background: rgba(234,179,8,0.35); }
+  50% { background: rgba(234,179,8,0.15); }
+  100% { background: transparent; }
+}
+.anim-good-event {
+  animation: goodShimmer 500ms ease-out forwards;
+}
+@keyframes goodShimmer {
+  0% { background: transparent; }
+  30% { background: rgba(34,197,94,0.2); }
+  100% { background: transparent; }
 }
 
 /* Buildings */
@@ -638,15 +698,15 @@ const RES_META = {
 };
 
 const EVENTS = [
-  { name: "Dust Storm", msg: "A massive dust storm hits the colony!", effect: {power:-8}, chance: 0.08, type: "bad" },
-  { name: "Meteor Shower", msg: "Meteors damage supply crates!", effect: {materials:-10}, chance: 0.05, type: "bad" },
-  { name: "Ice Deposit Found", msg: "Scouts found surface ice nearby!", effect: {water:12}, chance: 0.07, type: "good" },
-  { name: "Supply Drop", msg: "Earth sent a resupply capsule!", effect: {materials:15, food:10, water:8}, chance: 0.06, type: "good" },
-  { name: "Solar Flare", msg: "Solar flare charges backup batteries!", effect: {power:10}, chance: 0.05, type: "good" },
-  { name: "Equipment Failure", msg: "A critical system malfunctioned.", effect: {materials:-8, power:-4}, chance: 0.07, type: "bad" },
-  { name: "Foraging Success", msg: "Colonists rationed food efficiently.", effect: {food:6}, chance: 0.06, type: "good" },
-  { name: "Earth Refugees", msg: "A shuttle arrived with refugees.", effect: {}, popChange: 2, chance: 0.06, type: "info" },
-  { name: "Water Leak", msg: "A storage tank sprung a leak!", effect: {water:-8}, chance: 0.06, type: "bad" },
+  { name: "Dust Storm", msg: "A massive dust storm hits the colony!", effect: {power:-8}, chance: 0.08, type: "bad", anim: "dust-storm" },
+  { name: "Meteor Shower", msg: "Meteors damage supply crates!", effect: {materials:-10}, chance: 0.05, type: "bad", anim: "meteor" },
+  { name: "Ice Deposit Found", msg: "Scouts found surface ice nearby!", effect: {water:12}, chance: 0.07, type: "good", anim: "good-event" },
+  { name: "Supply Drop", msg: "Earth sent a resupply capsule!", effect: {materials:15, food:10, water:8}, chance: 0.06, type: "good", anim: "supply-drop" },
+  { name: "Solar Flare", msg: "Solar flare charges backup batteries!", effect: {power:10}, chance: 0.05, type: "good", anim: "solar-flare" },
+  { name: "Equipment Failure", msg: "A critical system malfunctioned.", effect: {materials:-8, power:-4}, chance: 0.07, type: "bad", anim: "explosion" },
+  { name: "Foraging Success", msg: "Colonists rationed food efficiently.", effect: {food:6}, chance: 0.06, type: "good", anim: "good-event" },
+  { name: "Earth Refugees", msg: "A shuttle arrived with refugees.", effect: {}, popChange: 2, chance: 0.06, type: "info", anim: "supply-drop" },
+  { name: "Water Leak", msg: "A storage tank sprung a leak!", effect: {water:-8}, chance: 0.06, type: "bad", anim: "explosion" },
 ];
 
 const EARTH_UPDATES = [
@@ -834,9 +894,11 @@ function processTurn() {
   }
 
   // Events
+  const firedAnims = [];
   for (const event of EVENTS) {
     if (Math.random() < event.chance) {
       messages.push({ text: `${event.name}: ${event.msg}`, type: event.type });
+      if (event.anim) firedAnims.push(event.anim);
       for (const [r, a] of Object.entries(event.effect || {})) {
         state.resources[r] = Math.max(0, (state.resources[r] || 0) + a);
         const sign = a > 0 ? "+" : "";
@@ -885,7 +947,7 @@ function processTurn() {
   if (state.eventLog.length > 30) state.eventLog.pop();
   state.sol++;
   saveGame();
-  return messages;
+  return { messages, anims: firedAnims };
 }
 
 function startResearch(techId) {
@@ -1036,8 +1098,9 @@ function renderColonyMap() {
   const totalBuildings = Object.values(state.buildings).reduce((a,b) => a+b, 0);
   const cap = getCapacity();
 
-  let html = `<div class="panel"><div class="panel-title">Colony Map — ${state.colonyName}</div>`;
-  html += `<div class="colony-map-wrap"><div class="colony-map">`;
+  let html = `<div class="panel" style="padding:6px"><div class="colony-map-wrap">`;
+  html += `<div id="mapEventOverlay" class="map-event-overlay"></div>`;
+  html += `<div class="colony-map">`;
 
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
@@ -1101,16 +1164,18 @@ function render() {
       <div class="sol">Sol ${state.sol} · Population ${state.population}/${cap}</div>
     </div>
 
-    <div class="pop-morale">
-      <div class="panel">
-        <div class="stat-big">${state.population}</div>
-        <div class="stat-label">Colonists</div>
-        <div class="stat-sub">Capacity: ${cap}</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;font-size:11px">
+      <div class="panel" style="flex:1;text-align:center;padding:6px">
+        <div style="font-size:20px;font-weight:bold">${state.population}<span style="font-size:12px;color:var(--dim)">/${cap}</span></div>
+        <div class="stat-label">Pop</div>
       </div>
-      <div class="panel">
-        <div class="stat-big ${moraleClass}">${state.morale}%</div>
-        <div class="stat-label">Morale</div>
-        <div class="stat-sub">${moraleLabel}</div>
+      <div class="panel" style="flex:1;text-align:center;padding:6px">
+        <div style="font-size:20px;font-weight:bold" class="${moraleClass}">${state.morale}%</div>
+        <div class="stat-label">${moraleLabel}</div>
+      </div>
+      <div class="panel" style="flex:1;text-align:center;padding:6px">
+        <div style="font-size:20px;font-weight:bold">🧑‍🚀 ${state.evaSuits.durability}%</div>
+        <div class="stat-label">EVA</div>
       </div>
     </div>
 
@@ -1133,6 +1198,8 @@ function render() {
       }).join("")}
     </div>
 
+    ${renderColonyMap()}
+
     <div class="actions">
       <button class="action-btn primary" onclick="nextSol()">⏭ Next Sol</button>
     </div>
@@ -1141,7 +1208,6 @@ function render() {
       <div class="tab ${currentTab==='jobs'?'active':''}" onclick="switchTab('jobs')">👷 Jobs</div>
       <div class="tab ${currentTab==='research'?'active':''}" onclick="switchTab('research')">🔬 Research${researchBadge}</div>
       <div class="tab ${currentTab==='colony'?'active':''}" onclick="switchTab('colony')">🏗 Build</div>
-      <div class="tab ${currentTab==='map'?'active':''}" onclick="switchTab('map')">🗺 Map</div>
       <div class="tab ${currentTab==='log'?'active':''}" onclick="switchTab('log')">📋 Log</div>
     </div>
   `;
@@ -1271,11 +1337,6 @@ function render() {
     html += `</div>`;
   }
 
-  // MAP TAB
-  if (currentTab === "map") {
-    html += renderColonyMap();
-  }
-
   // LOG TAB
   if (currentTab === "log") {
     html += `<div class="panel"><div class="panel-title">Event Log</div><div class="event-log">`;
@@ -1360,15 +1421,27 @@ function resetGame() {
 }
 
 function nextSol() {
-  const messages = processTurn();
-  // Show turn overlay
-  document.getElementById("turnTitle").textContent = `Sol ${state.sol - 1} Report`;
-  let html = "";
-  for (const m of messages) {
-    html += `<div class="event-${m.type}">${m.text}</div>`;
+  const { messages, anims } = processTurn();
+
+  // Play event animations on map
+  const mapOverlay = document.getElementById("mapEventOverlay");
+  if (mapOverlay && anims.length > 0) {
+    const animClass = "anim-" + anims[0]; // Play first event's animation
+    mapOverlay.className = "map-event-overlay " + animClass;
+    setTimeout(() => { mapOverlay.className = "map-event-overlay"; }, 650);
   }
-  document.getElementById("turnMessages").innerHTML = html;
-  document.getElementById("turnOverlay").classList.add("show");
+
+  // Show turn overlay after short animation delay
+  const delay = anims.length > 0 ? 500 : 0;
+  setTimeout(() => {
+    document.getElementById("turnTitle").textContent = `Sol ${state.sol - 1} Report`;
+    let html = "";
+    for (const m of messages) {
+      html += `<div class="event-${m.type}">${m.text}</div>`;
+    }
+    document.getElementById("turnMessages").innerHTML = html;
+    document.getElementById("turnOverlay").classList.add("show");
+  }, delay);
 }
 
 function dismissTurn() {
