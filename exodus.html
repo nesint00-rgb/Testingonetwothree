@@ -487,7 +487,7 @@ body {
 // GAME DATA v3 — Jobs + EVA Suits
 // ============================================================
 const SAVE_KEY = "exodus_save";
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 
 const JOBS = {
   hand_gathering: {
@@ -505,14 +505,6 @@ const JOBS = {
     outside: true,
     suitWear: 5,
     flavor: "Polar ice is scarce on the surface, but it's there if you look."
-  },
-  solar_charging: {
-    name: "Solar Passive Charging", icon: "🔋",
-    desc: "Maintain and optimize the lander's built-in solar cells.",
-    yields: { power: 3 },
-    outside: false,
-    suitWear: 0,
-    flavor: "The lander has basic panels. Not much, but they keep the lights on."
   },
   rest: {
     name: "Rest & Recovery", icon: "😴",
@@ -584,6 +576,14 @@ const RESEARCH = {
 };
 
 const BUILDINGS = {
+  lander_solar: {
+    name: "Lander Solar", icon: "🛸",
+    cost: {},
+    production: { power: 3 }, consumption: {},
+    desc: "Built-in solar cells from the landing craft",
+    requiredTech: null, // Starting building, can't be built
+    starter: true
+  },
   solar_panel: {
     name: "Solar Panel", icon: "☀️",
     cost: { materials: 20 },
@@ -678,7 +678,7 @@ function newGame(name) {
     population: 10,
     morale: 70,
     resources: { power: 30, food: 80, water: 60, materials: 60, credits: 0 },
-    buildings: {},
+    buildings: { lander_solar: 1 },
     research: {},
     activeResearch: null,
     activeJob: null,
@@ -705,6 +705,11 @@ function loadGame() {
       s.evaSuits = { durability: 100, maxDurability: 100 };
       s.saveVersion = 3;
     }
+    if ((s.saveVersion || 0) < 4) {
+      s.buildings.lander_solar = s.buildings.lander_solar || 1;
+      if (s.activeJob === "solar_charging") s.activeJob = null;
+      s.saveVersion = 4;
+    }
     return s;
   }
   return null;
@@ -727,7 +732,8 @@ function isTechAvailable(techId) {
 
 function isBuildingUnlocked(btype) {
   const b = BUILDINGS[btype];
-  return b && isTechCompleted(b.requiredTech);
+  if (!b || b.starter) return false; // Can't build starter buildings
+  return isTechCompleted(b.requiredTech);
 }
 
 function calcProduction() {
