@@ -1310,7 +1310,28 @@ function render() {
   html += `</div>`;
 
   // Expandable resource detail
+  const moraleLabel = state.morale >= 70 ? "Happy" : state.morale >= 40 ? "Uneasy" : "Critical";
+  const suitLabel = state.evaSuits.durability > 50 ? "Good" : state.evaSuits.durability > 20 ? "Worn" : state.evaSuits.durability > 0 ? "Critical" : "Destroyed";
   html += `<div class="res-detail" id="resDetail">`;
+  html += `<div style="display:flex;gap:6px;margin-bottom:8px;font-size:11px">
+    <div style="flex:1;padding:4px 6px;background:#0d1320;border-radius:4px">
+      <div style="color:var(--dim);font-size:9px">COLONISTS</div>
+      <div>👤 ${state.population}/${cap} <span style="color:var(--dim);font-size:9px">· Capacity from lander (12) + habitats</span></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px;font-size:11px">
+    <div style="flex:1;padding:4px 6px;background:#0d1320;border-radius:4px">
+      <div style="color:var(--dim);font-size:9px">MORALE</div>
+      <div class="${moraleClass}">♥ ${state.morale}% — ${moraleLabel} <span style="color:var(--dim);font-size:9px">· Affects growth & productivity</span></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px;font-size:11px">
+    <div style="flex:1;padding:4px 6px;background:#0d1320;border-radius:4px">
+      <div style="color:var(--dim);font-size:9px">EVA SUITS</div>
+      <div>🧑‍🚀 ${state.evaSuits.durability}% — ${suitLabel} <span style="color:var(--dim);font-size:9px">· Required for outside jobs</span></div>
+    </div>
+  </div>
+  <div style="font-size:9px;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Resources</div>`;
   for (const [r, meta] of Object.entries(RES_META)) {
     const val = state.resources[r] || 0;
     const n = net[r];
