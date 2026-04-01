@@ -1,81 +1,87 @@
 #!/bin/bash
-# Check battery optimization & background settings for Claude app
+# Check battery/background settings - Termux-friendly approach
 echo "========================================"
-echo "  CLAUDE APP BATTERY SETTINGS CHECK"
+echo "  CLAUDE APP BATTERY SETTINGS CHECK v2"
 echo "  $(date)"
 echo "========================================"
 
 OUTPUT="battery_check_report.txt"
+> $OUTPUT
 
-# Find Claude app package name
-echo "" | tee $OUTPUT
-echo "--- FINDING CLAUDE APP PACKAGE ---" | tee -a $OUTPUT
-CLAUDE_PKG=$(pm list packages 2>/dev/null | grep -i "claude\|anthropic" | sed 's/package://')
-if [ -z "$CLAUDE_PKG" ]; then
-    echo "Could not find Claude package via pm. Trying dumpsys..." | tee -a $OUTPUT
-    CLAUDE_PKG=$(dumpsys package 2>/dev/null | grep -i "claude\|anthropic" | grep "Package \[" | head -1 | sed 's/.*\[//;s/\].*//')
-fi
-if [ -z "$CLAUDE_PKG" ]; then
-    echo "Trying common package names..." | tee -a $OUTPUT
-    for pkg in "com.anthropic.claude" "com.anthropic.claude.android" "ai.claude.android" "com.claude.android"; do
-        if pm path "$pkg" 2>/dev/null | grep -q "apk"; then
-            CLAUDE_PKG="$pkg"
-            break
-        fi
-    done
-fi
-echo "Claude package: ${CLAUDE_PKG:-NOT FOUND}" | tee -a $OUTPUT
-
-# FIX 1: Battery optimization status
+# Dump ALL packages to find Claude
+echo "--- ALL INSTALLED PACKAGES ---" | tee -a $OUTPUT
+echo "(Looking for Claude/Anthropic among them)" | tee -a $OUTPUT
+pm list packages 2>/dev/null | tee -a $OUTPUT
 echo "" | tee -a $OUTPUT
-echo "--- FIX 1: BATTERY OPTIMIZATION ---" | tee -a $OUTPUT
-echo "(Whitelisted = unrestricted = good)" | tee -a $OUTPUT
+echo "Filtered for claude/anthropic:" | tee -a $OUTPUT
+pm list packages 2>/dev/null | grep -i "claude\|anthropic" | tee -a $OUTPUT || echo "No match in pm list" | tee -a $OUTPUT
 
+# Try broader search - sometimes Claude uses a different package name
 echo "" | tee -a $OUTPUT
+echo "--- BROADER PACKAGE SEARCH ---" | tee -a $OUTPUT
+# Search for anything AI-related
+pm list packages 2>/dev/null | grep -iE "ai\.|claude|anthropic|chat" | tee -a $OUTPUT || echo "No AI-related packages found" | tee -a $OUTPUT
+
+# Try to use Android's intent system to find Claude
+echo "" | tee -a $OUTPUT
+echo "--- CHECKING VIA /data/data ---" | tee -a $OUTPUT
+ls /data/data/ 2>/dev/null | grep -iE "claude|anthropic" | tee -a $OUTPUT || echo "Cannot access /data/data (expected without root)" | tee -a $OUTPUT
+
+# Try content resolver for package info
+echo "" | tee -a $OUTPUT
+echo "--- CHECKING VIA /sdcard/Android/data ---" | tee -a $OUTPUT
+ls /sdcard/Android/data/ 2>/dev/null | grep -iE "claude|anthropic|ai\." | tee -a $OUTPUT || echo "Cannot list /sdcard/Android/data" | tee -a $OUTPUT
+
+# Try to open battery optimization settings directly for the user
+echo "" | tee -a $OUTPUT
+echo "--- BATTERY OPTIMIZATION INFO ---" | tee -a $OUTPUT
 echo "Deviceidle whitelist:" | tee -a $OUTPUT
-dumpsys deviceidle whitelist 2>/dev/null | tee -a $OUTPUT
-echo "" | tee -a $OUTPUT
-
-if [ -n "$CLAUDE_PKG" ]; then
-    if dumpsys deviceidle whitelist 2>/dev/null | grep -q "$CLAUDE_PKG"; then
-        echo ">> Claude IS whitelisted (NOT optimized) - GOOD" | tee -a $OUTPUT
-    else
-        echo ">> Claude is NOT whitelisted (still optimized) - NEEDS FIX" | tee -a $OUTPUT
-    fi
-fi
-
-# App standby bucket
-echo "" | tee -a $OUTPUT
-echo "App standby bucket for Claude:" | tee -a $OUTPUT
-if [ -n "$CLAUDE_PKG" ]; then
-    am get-standby-bucket "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || echo "Could not check standby bucket" | tee -a $OUTPUT
-fi
-
-# FIX 3: Samsung background restrictions
-echo "" | tee -a $OUTPUT
-echo "--- FIX 3: SAMSUNG BACKGROUND RESTRICTIONS ---" | tee -a $OUTPUT
-
-if [ -n "$CLAUDE_PKG" ]; then
-    echo "Background restriction (appops) for $CLAUDE_PKG:" | tee -a $OUTPUT
-    cmd appops get "$CLAUDE_PKG" RUN_IN_BACKGROUND 2>/dev/null | tee -a $OUTPUT || echo "Could not check RUN_IN_BACKGROUND" | tee -a $OUTPUT
-    cmd appops get "$CLAUDE_PKG" RUN_ANY_IN_BACKGROUND 2>/dev/null | tee -a $OUTPUT || echo "Could not check RUN_ANY_IN_BACKGROUND" | tee -a $OUTPUT
-    echo "" | tee -a $OUTPUT
-
-    echo "Full appops for Claude:" | tee -a $OUTPUT
-    appops get "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || cmd appops get "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || echo "Could not dump appops" | tee -a $OUTPUT
-    echo "" | tee -a $OUTPUT
-
-    echo "Package info (restrictions/background/standby):" | tee -a $OUTPUT
-    dumpsys package "$CLAUDE_PKG" 2>/dev/null | grep -iE "enabled|stopped|restrict|background|standby|bucket|exempt" | head -20 | tee -a $OUTPUT || echo "Could not check" | tee -a $OUTPUT
-fi
-
-# List all battery-restricted apps
-echo "" | tee -a $OUTPUT
-echo "All battery-restricted apps:" | tee -a $OUTPUT
-cmd appops query-op --op RUN_ANY_IN_BACKGROUND --mode ignore 2>/dev/null | tee -a $OUTPUT || echo "Could not query restricted apps" | tee -a $OUTPUT
+dumpsys deviceidle whitelist 2>/dev/null | tee -a $OUTPUT || echo "Cannot access deviceidle (needs higher privileges)" | tee -a $OUTPUT
 
 echo "" | tee -a $OUTPUT
+echo "--- BATTERY INFO ---" | tee -a $OUTPUT
+dumpsys battery 2>/dev/null | tee -a $OUTPUT || echo "Cannot access battery info" | tee -a $OUTPUT
+
+echo "" | tee -a $OUTPUT
+echo "--- TRYING ANDROID SETTINGS COMMANDS ---" | tee -a $OUTPUT
+echo "Screen timeout: $(settings get system screen_off_timeout 2>&1)" | tee -a $OUTPUT
+echo "Battery saver: $(settings get global low_power 2>&1)" | tee -a $OUTPUT
+echo "Adaptive battery: $(settings get global adaptive_battery_management_enabled 2>&1)" | tee -a $OUTPUT
+
+# Open the battery optimization settings so user can check visually
+echo "" | tee -a $OUTPUT
+echo "========================================"  | tee -a $OUTPUT
+echo "OPENING BATTERY SETTINGS FOR YOU TO CHECK MANUALLY" | tee -a $OUTPUT
+echo "========================================" | tee -a $OUTPUT
+echo "" | tee -a $OUTPUT
+echo "Opening 3 settings screens in 5 seconds each..." | tee -a $OUTPUT
+echo "1) Battery optimization list - find Claude and check if 'Not optimized'" | tee -a $OUTPUT
+echo "2) Apps list - find Claude > Battery > check Unrestricted" | tee -a $OUTPUT
+echo "3) Battery background limits - check if Claude is in sleeping apps" | tee -a $OUTPUT
+
+echo ""
+echo ">> Opening battery optimization settings..."
+am start -a android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS 2>/dev/null || \
+am start -a android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 2>/dev/null || \
+echo "Could not open battery optimization settings"
+
+sleep 5
+
+echo ">> Opening app info for Claude (if found)..."
+# Try known package names
+for pkg in "com.anthropic.claude" "com.anthropic.claude.android" "ai.claude.android" "com.claude.android" "com.anthropic.app"; do
+    am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d "package:$pkg" 2>/dev/null && break
+done
+
+sleep 5
+
+echo ">> Opening battery settings..."
+am start -a android.settings.BATTERY_SAVER_SETTINGS 2>/dev/null || \
+am start -n com.samsung.android.lool/com.samsung.android.sm.ui.battery.BatteryActivity 2>/dev/null || \
+echo "Could not open battery settings"
+
+echo ""
 echo "========================================"
 echo "Report saved to $OUTPUT"
-echo "Push it: cd ~/Testingonetwothree && git add $OUTPUT && git commit -m 'battery report' && git push"
+echo "Push: cd ~/Testingonetwothree && git add $OUTPUT && git commit -m 'battery report v2' && git push"
 echo "========================================"
