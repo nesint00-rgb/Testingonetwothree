@@ -1,18 +1,3 @@
-
---- FINDING CLAUDE APP PACKAGE ---
-Could not find Claude package via pm. Trying dumpsys...
-Trying common package names...
-Claude package: NOT FOUND
-
---- FIX 1: BATTERY OPTIMIZATION ---
-(Whitelisted = unrestricted = good)
-
-Deviceidle whitelist:
-
-
-App standby bucket for Claude:
-
---- FIX 3: SAMSUNG BACKGROUND RESTRICTIONS ---
-
-All battery-restricted apps:
-
+error: protocol fault (couldn't read status message): Success
+no host in 'localhost:192.168.12.141:34263'
+List of devices attached
