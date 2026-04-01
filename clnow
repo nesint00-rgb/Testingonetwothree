@@ -1,12 +1,12 @@
 #!/bin/bash
 # ADB over WiFi setup + Claude battery check
-# This is a multi-step interactive process
+# v3: Collects pairing info BEFORE opening settings to avoid dismiss issue
 
 OUTPUT="battery_check_report.txt"
 > $OUTPUT
 
 echo "========================================"
-echo "  ADB OVER WIFI SETUP"
+echo "  ADB OVER WIFI SETUP (v3)"
 echo "  $(date)"
 echo "========================================"
 echo ""
@@ -24,55 +24,63 @@ if adb devices 2>/dev/null | grep -q "device$"; then
     echo ""
 else
     echo "========================================"
-    echo "  STEP 1: ENABLE DEVELOPER OPTIONS"
+    echo "  HOW THIS WILL WORK"
     echo "========================================"
     echo ""
-    echo "If you haven't already:"
-    echo "  Settings > About phone > Software information"
-    echo "  Tap 'Build number' 7 times"
+    echo "We need to pair ADB. The tricky part is the"
+    echo "pairing dialog closes when you switch apps."
     echo ""
-    echo "Press ENTER when Developer Options is enabled..."
+    echo "So here's the plan:"
+    echo "  1) Go to Settings > Developer Options > Wireless Debugging"
+    echo "  2) Tap 'Pair device with pairing code'"
+    echo "  3) MEMORIZE or SCREENSHOT the code and port"
+    echo "  4) Come back here and type them in"
+    echo ""
+    echo "The pairing dialog shows something like:"
+    echo "  Wi-Fi pairing code: 482604"
+    echo "  IP address & Port: 192.168.x.x:12345"
+    echo "  (you only need the PORT number: 12345)"
+    echo ""
+    echo "Ready? Press ENTER to open Developer Options..."
     read
 
-    echo "========================================"
-    echo "  STEP 2: ENABLE WIRELESS DEBUGGING"
-    echo "========================================"
-    echo ""
-    echo "Opening Developer Options for you..."
     am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS 2>/dev/null
     echo ""
-    echo "  1) Scroll down to 'Wireless debugging'"
-    echo "  2) Turn it ON (allow the prompt)"
-    echo "  3) Tap INTO 'Wireless debugging' (not just the toggle)"
-    echo "  4) Tap 'Pair device with pairing code'"
-    echo "  5) You'll see a PAIRING CODE and a PORT number"
+    echo ">> Settings opened!"
+    echo ">> Tap 'Wireless debugging' > 'Pair device with pairing code'"
+    echo ">> Memorize the CODE and PORT, then come back here"
     echo ""
-    echo "Press ENTER when you can see the pairing code..."
-    read
-
-    echo "========================================"
-    echo "  STEP 3: PAIR"
-    echo "========================================"
-    echo ""
-    echo "Enter the PAIRING PORT (the port shown on the pairing dialog):"
-    read PAIR_PORT
-    echo "Enter the PAIRING CODE (6 digit number):"
+    echo "Enter the 6-digit PAIRING CODE:"
     read PAIR_CODE
+    # Strip any spaces
+    PAIR_CODE=$(echo "$PAIR_CODE" | tr -d ' ')
+
+    echo "Enter the PAIRING PORT (just the number after the colon):"
+    echo "(e.g., if it says 192.168.12.141:34263, type: 34263)"
+    read PAIR_INPUT
+    # Handle if user enters full ip:port - extract just the port
+    PAIR_PORT=$(echo "$PAIR_INPUT" | tr -d ' ' | grep -oE '[0-9]+$')
+
     echo ""
-    echo ">> Pairing with localhost:$PAIR_PORT..."
+    echo ">> Pairing with localhost:$PAIR_PORT using code $PAIR_CODE..."
     adb pair "localhost:$PAIR_PORT" "$PAIR_CODE" 2>&1 | tee -a $OUTPUT
     echo ""
 
+    # Small delay for pairing to register
+    sleep 2
+
     echo "========================================"
-    echo "  STEP 4: CONNECT"
+    echo "  NOW: CONNECT"
     echo "========================================"
     echo ""
-    echo "Now look at the Wireless debugging screen."
-    echo "Under 'IP address & Port' you'll see a PORT number."
-    echo "(This is DIFFERENT from the pairing port)"
+    echo "Go back to the Wireless Debugging screen."
+    echo "Look at 'IP address & Port' at the top."
+    echo "(This port is DIFFERENT from the pairing port)"
     echo ""
-    echo "Enter the CONNECTION PORT:"
-    read CONN_PORT
+    echo "Enter the CONNECTION PORT (just the number):"
+    read CONN_INPUT
+    CONN_PORT=$(echo "$CONN_INPUT" | tr -d ' ' | grep -oE '[0-9]+$')
+
     echo ""
     echo ">> Connecting to localhost:$CONN_PORT..."
     adb connect "localhost:$CONN_PORT" 2>&1 | tee -a $OUTPUT
@@ -90,17 +98,19 @@ echo ""
 
 if ! echo "$ADB_STATUS" | grep -q "device$"; then
     echo "!! ADB not connected. Something went wrong."
-    echo "!! Try again or check Wireless Debugging is still on."
+    echo "!! Try running clnow again."
     echo ""
     echo "Report saved to $OUTPUT"
-    echo "Push: cd ~/Testingonetwothree && git add $OUTPUT && git commit -m 'adb setup report' && git push"
+    echo "Push: cd ~/Testingonetwothree && git add $OUTPUT && git commit -m 'adb report' && git push"
     exit 1
 fi
 
 echo ">> ADB connected! Running checks..."
 echo ""
 
-# Now run all the checks with adb shell (elevated privileges)
+# ============================================
+# RUN ALL CHECKS WITH ADB SHELL
+# ============================================
 echo "========================================"  | tee -a $OUTPUT
 echo "  CLAUDE APP BATTERY CHECK (via ADB)"  | tee -a $OUTPUT
 echo "========================================" | tee -a $OUTPUT
@@ -110,15 +120,14 @@ echo "" | tee -a $OUTPUT
 echo "--- FINDING CLAUDE APP ---" | tee -a $OUTPUT
 CLAUDE_PKG=$(adb shell pm list packages 2>/dev/null | grep -i "claude\|anthropic" | sed 's/package://' | tr -d '\r')
 if [ -z "$CLAUDE_PKG" ]; then
-    # Broader search
-    echo "Broad search (ai/chat related):" | tee -a $OUTPUT
+    echo "Broad search:" | tee -a $OUTPUT
     adb shell pm list packages 2>/dev/null | grep -iE "ai\.|claude|anthropic|chat" | tee -a $OUTPUT
 fi
 echo "Claude package: ${CLAUDE_PKG:-NOT FOUND}" | tee -a $OUTPUT
 
-# If multiple results, show all and pick first
+# If multiple results, pick first
 if echo "$CLAUDE_PKG" | grep -q $'\n'; then
-    echo "Multiple matches found:" | tee -a $OUTPUT
+    echo "Multiple matches:" | tee -a $OUTPUT
     echo "$CLAUDE_PKG" | tee -a $OUTPUT
     CLAUDE_PKG=$(echo "$CLAUDE_PKG" | head -1)
     echo "Using: $CLAUDE_PKG" | tee -a $OUTPUT
@@ -144,7 +153,7 @@ echo "" | tee -a $OUTPUT
 echo "--- APP STANDBY BUCKET ---" | tee -a $OUTPUT
 if [ -n "$CLAUDE_PKG" ]; then
     adb shell am get-standby-bucket "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT
-    echo "(5=EXEMPTED, 10=ACTIVE, 20=WORKING_SET, 30=FREQUENT, 40=RARE, 45=RESTRICTED, 50=NEVER)" | tee -a $OUTPUT
+    echo "(5=EXEMPTED, 10=ACTIVE, 20=WORKING_SET, 30=FREQUENT, 40=RARE, 45=RESTRICTED)" | tee -a $OUTPUT
 fi
 
 # FIX 3: Background restrictions
@@ -161,21 +170,22 @@ if [ -n "$CLAUDE_PKG" ]; then
     adb shell cmd appops get "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT
     echo "" | tee -a $OUTPUT
 
-    echo "Package enabled/stopped/restrict status:" | tee -a $OUTPUT
+    echo "Package status:" | tee -a $OUTPUT
     adb shell dumpsys package "$CLAUDE_PKG" 2>/dev/null | grep -iE "enabled|stopped|restrict|background|standby|bucket|exempt" | head -20 | tee -a $OUTPUT
 fi
 
-# Battery saver & screen timeout
+# Other settings
 echo "" | tee -a $OUTPUT
 echo "--- OTHER SETTINGS ---" | tee -a $OUTPUT
-echo "Screen timeout (ms): $(adb shell settings get system screen_off_timeout 2>/dev/null)" | tee -a $OUTPUT
+TIMEOUT=$(adb shell settings get system screen_off_timeout 2>/dev/null | tr -d '\r')
+echo "Screen timeout: ${TIMEOUT}ms ($((TIMEOUT / 1000))s)" | tee -a $OUTPUT
 echo "Battery saver: $(adb shell settings get global low_power 2>/dev/null)" | tee -a $OUTPUT
 echo "Adaptive battery: $(adb shell settings get global adaptive_battery_management_enabled 2>/dev/null)" | tee -a $OUTPUT
 
 # Samsung sleeping apps
 echo "" | tee -a $OUTPUT
-echo "--- SAMSUNG SLEEPING/DEEP SLEEPING APPS ---" | tee -a $OUTPUT
-adb shell settings get global app_restriction_enabled 2>/dev/null | tee -a $OUTPUT
+echo "--- SAMSUNG BATTERY ---" | tee -a $OUTPUT
+echo "App restriction enabled: $(adb shell settings get global app_restriction_enabled 2>/dev/null)" | tee -a $OUTPUT
 adb shell dumpsys battery 2>/dev/null | tee -a $OUTPUT
 
 echo "" | tee -a $OUTPUT
