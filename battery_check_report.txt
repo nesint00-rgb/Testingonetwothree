@@ -1,3 +1,395 @@
-error: protocol fault (couldn't read status message): Success
-no host in 'localhost:192.168.12.141:34263'
+Successfully paired to localhost:36205 [guid=adb-R5CR1070K0N-jPPkbA]
+connected to localhost:34263
 List of devices attached
+localhost:34263	device
+========================================
+  CLAUDE APP BATTERY CHECK (via ADB)
+========================================
+
+--- FINDING CLAUDE APP ---
+Claude package: com.anthropic.claude
+Multiple matches:
+com.anthropic.claude
+Using: com.anthropic.claude
+
+--- FIX 1: BATTERY OPTIMIZATION ---
+Deviceidle whitelist:
+system-excidle,com.sec.vsim.ericssonnsds.webapp,10094
+system-excidle,com.microsoft.appmanager,10148
+system-excidle,com.android.providers.calendar,10107
+system-excidle,com.osp.app.signin,10110
+system-excidle,com.sprint.w.installer,10280
+system-excidle,com.sec.android.app.safetyassurance,5003
+system-excidle,com.samsung.android.knox.containercore,5250
+system-excidle,com.samsung.android.easysetup,10067
+system-excidle,com.samsung.android.aware.service,10183
+system-excidle,com.sec.android.easyonehand,10219
+system-excidle,com.samsung.usbyod,10141
+system-excidle,com.samsung.android.rubin.app,5010
+system-excidle,com.android.providers.downloads,10061
+system-excidle,com.sec.android.widgetapp.easymodecontactswidget,10188
+system-excidle,com.samsung.android.app.parentalcare,10204
+system-excidle,com.sec.android.app.samsungapps,10080
+system-excidle,com.samsung.android.inputshare,10096
+system-excidle,com.sec.android.daemonapp,10217
+system-excidle,com.android.vending,10248
+system-excidle,com.samsung.android.hwresourceshare,10079
+system-excidle,com.samsung.android.intellivoiceservice,10116
+system-excidle,com.samsung.android.kmxservice,10084
+system-excidle,com.samsung.ssu,10135
+system-excidle,com.samsung.android.service.stplatform,10133
+system-excidle,com.samsung.android.messaging,10123
+system-excidle,com.samsung.klmsagent,10082
+system-excidle,com.samsung.android.bixby.agent,10058
+system-excidle,com.sprint.ms.cdm,10279
+system-excidle,com.sec.imsservice,1000
+system-excidle,com.facebook.services,10070
+system-excidle,com.samsung.android.mobileservice,10114
+system-excidle,com.samsung.android.mdx.kit,5025
+system-excidle,com.samsung.android.kgclient,10085
+system-excidle,com.tmobile.pr.adapt,10040
+system-excidle,com.samsung.android.game.gametools,10075
+system-excidle,com.samsung.android.app.contacts,10113
+system-excidle,com.samsung.android.service.peoplestripe,10098
+system-excidle,com.samsung.android.app.smartcapture,10159
+system-excidle,com.samsung.android.server.wifi.mobilewips,10093
+system-excidle,com.google.android.gms,10252
+system-excidle,com.sprint.ce.updater,10278
+system-excidle,com.samsung.android.coldwalletservice,10169
+system-excidle,com.ironsrc.aura.tmo,10042
+system-excidle,com.samsung.android.app.ledbackcover,10088
+system-excidle,com.sec.spp.push,10105
+system-excidle,com.android.proxyhandler,10099
+system-excidle,com.samsung.android.app.routines,10049
+system-excidle,com.google.android.syncadapters.calendar,10266
+system-excidle,com.android.managedprovisioning,10092
+system-excidle,com.samsung.android.authfw,5278
+system-excidle,com.samsung.android.dialer,10115
+system-excidle,com.samsung.android.game.gos,10074
+system-excidle,com.samsung.android.forest,1000
+system-excidle,com.samsung.android.beaconmanager,5006
+system-excidle,com.samsung.android.callassistant,10056
+system-excidle,com.samsung.android.mdm,10209
+system-excidle,com.samsung.android.mdx,10090
+system-excidle,com.samsung.android.scs,10112
+system-excidle,com.sec.unifiedwfc,10198
+system-excidle,com.samsung.android.audiomirroring,10044
+system-excidle,com.samsung.android.bixby.wakeup,1000
+system-excidle,com.samsung.android.app.updatecenter,10045
+system-excidle,com.samsung.android.samsungpass,10120
+system-excidle,com.samsung.android.scloud,5009
+system-excidle,com.samsung.android.app.sharelive,5026
+system-excidle,com.samsung.android.dbsc,10059
+system-excidle,com.samsung.android.fast,10233
+system-excidle,com.samsung.android.settingshelper,10104
+system-excidle,com.samsung.android.knox.analytics.uploader,10145
+system-excidle,com.sec.android.easyMover,10229
+system-excidle,com.google.android.apps.turbo,10245
+system-excidle,com.samsung.android.bluelightfilter,10053
+system-excidle,com.tmobile.echolocate,10282
+system-excidle,com.samsung.android.mcfserver,10118
+system-excidle,com.android.shell,2000
+system-excidle,com.sec.enterprise.knox.cloudmdm.smdms,10223
+system-excidle,com.google.android.apps.carrier.carrierwifi,10238
+system-excidle,com.sprint.ms.smf.services,10283
+system-excidle,com.samsung.android.sdk.handwriting,10174
+system-excidle,com.facebook.appmanager,10185
+system-excidle,com.samsung.android.smartsuggestions,10124
+system-excidle,com.google.android.cellbroadcastreceiver,10294
+system-excidle,com.samsung.android.allshare.service.mediashare,10151
+system-excidle,com.samsung.android.cidmanager,1001
+system-excidle,com.samsung.sec.android.application.csc,1001
+system-excidle,com.samsung.android.sdm.config,10102
+system-excidle,com.samsung.android.mcfds,10091
+system-excidle,com.samsung.android.video,10121
+system,com.sec.vsim.ericssonnsds.webapp,10094
+system,com.microsoft.appmanager,10148
+system,com.android.providers.calendar,10107
+system,com.osp.app.signin,10110
+system,com.sprint.w.installer,10280
+system,com.sec.android.app.safetyassurance,5003
+system,com.samsung.android.knox.containercore,5250
+system,com.samsung.android.easysetup,10067
+system,com.samsung.android.aware.service,10183
+system,com.sec.android.easyonehand,10219
+system,com.samsung.usbyod,10141
+system,com.samsung.android.rubin.app,5010
+system,com.android.providers.downloads,10061
+system,com.sec.android.widgetapp.easymodecontactswidget,10188
+system,com.samsung.android.app.parentalcare,10204
+system,com.sec.android.app.samsungapps,10080
+system,com.samsung.android.inputshare,10096
+system,com.sec.android.daemonapp,10217
+system,com.samsung.android.hwresourceshare,10079
+system,com.samsung.android.intellivoiceservice,10116
+system,com.samsung.android.kmxservice,10084
+system,com.samsung.ssu,10135
+system,com.samsung.android.service.stplatform,10133
+system,com.samsung.android.messaging,10123
+system,com.samsung.klmsagent,10082
+system,com.samsung.android.bixby.agent,10058
+system,com.sprint.ms.cdm,10279
+system,com.sec.imsservice,1000
+system,com.facebook.services,10070
+system,com.samsung.android.mobileservice,10114
+system,com.samsung.android.mdx.kit,5025
+system,com.samsung.android.kgclient,10085
+system,com.tmobile.pr.adapt,10040
+system,com.samsung.android.game.gametools,10075
+system,com.samsung.android.app.contacts,10113
+system,com.samsung.android.service.peoplestripe,10098
+system,com.samsung.android.app.smartcapture,10159
+system,com.samsung.android.server.wifi.mobilewips,10093
+system,com.google.android.gms,10252
+system,com.sprint.ce.updater,10278
+system,com.ironsrc.aura.tmo,10042
+system,com.samsung.android.app.ledbackcover,10088
+system,com.sec.spp.push,10105
+system,com.samsung.android.app.routines,10049
+system,com.google.android.syncadapters.calendar,10266
+system,com.android.managedprovisioning,10092
+system,com.samsung.android.authfw,5278
+system,com.samsung.android.dialer,10115
+system,com.samsung.android.game.gos,10074
+system,com.samsung.android.forest,1000
+system,com.samsung.android.beaconmanager,5006
+system,com.samsung.android.callassistant,10056
+system,com.samsung.android.mdm,10209
+system,com.samsung.android.mdx,10090
+system,com.samsung.android.scs,10112
+system,com.sec.unifiedwfc,10198
+system,com.samsung.android.audiomirroring,10044
+system,com.samsung.android.bixby.wakeup,1000
+system,com.samsung.android.app.updatecenter,10045
+system,com.samsung.android.samsungpass,10120
+system,com.samsung.android.scloud,5009
+system,com.samsung.android.app.sharelive,5026
+system,com.samsung.android.dbsc,10059
+system,com.samsung.android.fast,10233
+system,com.samsung.android.settingshelper,10104
+system,com.samsung.android.knox.analytics.uploader,10145
+system,com.sec.android.easyMover,10229
+system,com.samsung.android.bluelightfilter,10053
+system,com.tmobile.echolocate,10282
+system,com.samsung.android.mcfserver,10118
+system,com.android.shell,2000
+system,com.sec.enterprise.knox.cloudmdm.smdms,10223
+system,com.sprint.ms.smf.services,10283
+system,com.samsung.android.sdk.handwriting,10174
+system,com.samsung.android.smartsuggestions,10124
+system,com.google.android.cellbroadcastreceiver,10294
+system,com.samsung.android.allshare.service.mediashare,10151
+system,com.samsung.android.cidmanager,1001
+system,com.samsung.sec.android.application.csc,1001
+system,com.samsung.android.sdm.config,10102
+system,com.samsung.android.mcfds,10091
+system,com.samsung.android.video,10121
+user,com.termux.api,10561
+user,com.thetileapp.tile,10346
+user,com.openai.chatgpt,10392
+user,com.bambuna.podcastaddict,10395
+user,com.samsung.android.samsungpositioning,5017
+user,com.samsung.android.ipsgeofence,5022
+user,com.sec.android.app.launcher,10140
+user,com.termux,10561
+user,com.anthropic.claude,10355
+
+>> RESULT: Claude IS whitelisted (unrestricted) - GOOD
+
+--- APP STANDBY BUCKET ---
+5
+(5=EXEMPTED, 10=ACTIVE, 20=WORKING_SET, 30=FREQUENT, 40=RARE, 45=RESTRICTED)
+
+--- FIX 3: BACKGROUND RESTRICTIONS ---
+appops RUN_IN_BACKGROUND:
+No operations.
+Default mode: allow
+appops RUN_ANY_IN_BACKGROUND:
+RUN_ANY_IN_BACKGROUND: allow
+
+Full appops for Claude:
+Uid mode: COARSE_LOCATION: ignore
+FINE_LOCATION: ignore
+READ_CONTACTS: ignore
+WRITE_CONTACTS: ignore
+READ_CALL_LOG: ignore
+WRITE_CALL_LOG: ignore
+READ_CALENDAR: ignore
+WRITE_CALENDAR: ignore
+CALL_PHONE: ignore
+READ_SMS: ignore
+RECEIVE_SMS: ignore
+RECEIVE_MMS: ignore
+RECEIVE_WAP_PUSH: ignore
+SEND_SMS: ignore
+CAMERA: ignore
+RECORD_AUDIO: foreground
+READ_PHONE_STATE: ignore
+ADD_VOICEMAIL: ignore
+USE_SIP: ignore
+PROCESS_OUTGOING_CALLS: ignore
+BODY_SENSORS: ignore
+READ_CELL_BROADCASTS: ignore
+READ_EXTERNAL_STORAGE: ignore
+WRITE_EXTERNAL_STORAGE: ignore
+GET_ACCOUNTS: ignore
+READ_PHONE_NUMBERS: ignore
+ANSWER_PHONE_CALLS: ignore
+ACCEPT_HANDOVER: ignore
+BLUETOOTH_SCAN: ignore
+ACTIVITY_RECOGNITION: ignore
+READ_MEDIA_AUDIO: ignore
+READ_MEDIA_VIDEO: ignore
+READ_MEDIA_IMAGES: ignore
+LEGACY_STORAGE: ignore
+ACCESS_MEDIA_LOCATION: ignore
+AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore
+BLUETOOTH_CONNECT: ignore
+UWB_RANGING: ignore
+BLUETOOTH_ADVERTISE: ignore
+NEARBY_WIFI_DEVICES: ignore
+READ_MEDIA_VISUAL_USER_SELECTED: ignore
+READ_WRITE_HEALTH_DATA: ignore
+VIBRATE: allow; time=+17m7s355ms ago; duration=+219ms
+SYSTEM_ALERT_WINDOW: default; rejectTime=+8h33m0s310ms ago
+RECORD_AUDIO: allow; time=+3d13h1m42s605ms ago; duration=+8s195ms
+READ_CLIPBOARD: allow; time=+23m40s594ms ago
+WRITE_CLIPBOARD: allow; time=+23m40s707ms ago
+WAKE_LOCK: allow; time=+37m36s909ms ago; duration=+684ms
+RUN_ANY_IN_BACKGROUND: allow
+START_FOREGROUND: allow; time=+28d7h2m26s493ms ago
+ACCESS_RESTRICTED_SETTINGS: default; rejectTime=+19d20h43m11s899ms ago
+
+Package status:
+        5a9466f com.anthropic.claude/androidx.work.impl.background.systemalarm.RescheduleReceiver filter 562ff7c
+    scannedAsStoppedSystemApp=false
+    User 0: ceDataInode=40033 deDataInode=38879 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+        android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.WRITE_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        androidx.work.impl.background.systemalarm.RescheduleReceiver
+      enabledComponents:
+        androidx.work.impl.background.systemjob.SystemJobService
+
+--- OTHER SETTINGS ---
+Screen timeout: 120000ms (120s)
+Battery saver: 0
+Adaptive battery: 0
+
+--- SAMSUNG BATTERY ---
+App restriction enabled: null
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 3117086
+  status: 3
+  health: 2
+  present: true
+  level: 83
+  scale: 100
+  voltage: 4064
+  temperature: 314
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  batteryMiscEvent: 196608
+  batteryCurrentEvent: 1073741824
+  mSecPlugTypeSummary: 0
+  LED Charging: true
+  LED Low Battery: true
+  current now: -135
+  charge counter: 3117086
+  Adaptive Fast Charging Settings: false
+  Super Fast Charging Settings: true
+FEATURE_WIRELESS_FAST_CHARGER_CONTROL: true
+  mWasUsedWirelessFastChargerPreviously: false
+  mWirelessFastChargingSettingsEnable: true
+LLB CAL: 20210105
+LLB MAN: 20210107
+LLB CURRENT: YEAR2026M3D28
+LLB DIFF: 271
+SEC_FEATURE_BATTERY_FULL_CAPACITY: true
+  mFullCapacityEnable: false
+FEATURE_HICCUP_CONTROL: true
+FEATURE_SUPPORTED_DAILY_BOARD: false
+SEC_FEATURE_BATTERY_LIFE_EXTENDER: false
+SEC_FEATURE_USE_WIRELESS_POWER_SHARING: true
+ mProtectBatteryMode: 0
+ mProtectionThreshold: 80
+ mMaximumProtectionThreshold: 80
+ mLtcHighThreshold: 95
+ mLtcHighSocDuration: 10080
+ mLtcReleaseThreshold: 75
+[Not Battery Adaptive Protect Mode]
+  FEATURE_SAVE_BATTERY_CYCLE: true
+  FEATURE_FULL_BATTERY_CYCLE: false
+  battery IcAuthenticationResults: [false]
+  battery FirstUseDate: [20260217]
+  mSavedBatteryAsoc: [81]
+  mSavedBatteryUsage: [120667]
+  mSavedFullStatusDuration: unsupported
+
+[EventLogBuffer]
+03-30 23:24:31.318  android.intent.action.ACTION_POWER_CONNECTED
+03-30 23:28:15.776  android.intent.action.BATTERY_OKAY
+03-31 00:43:21.675  android.intent.action.ACTION_POWER_DISCONNECTED
+03-31 01:02:32.831  android.intent.action.ACTION_POWER_CONNECTED
+03-31 04:23:25.271  android.intent.action.ACTION_POWER_DISCONNECTED
+03-31 16:55:05.553  android.intent.action.BATTERY_LOW
+03-31 17:13:52.684  android.intent.action.ACTION_POWER_CONNECTED
+03-31 17:15:06.832  android.intent.action.ACTION_POWER_DISCONNECTED
+03-31 17:15:06.833  android.intent.action.BATTERY_LOW
+03-31 17:40:11.017  android.intent.action.ACTION_POWER_CONNECTED
+03-31 17:44:46.774  android.intent.action.BATTERY_OKAY
+03-31 17:49:27.534  android.intent.action.ACTION_POWER_DISCONNECTED
+03-31 20:28:28.582  android.intent.action.BATTERY_LOW
+03-31 22:17:43.110  android.intent.action.ACTION_POWER_CONNECTED
+03-31 22:28:24.702  android.intent.action.BATTERY_OKAY
+03-31 22:48:07.734  android.intent.action.ACTION_POWER_DISCONNECTED
+04-01 00:01:11.648  android.intent.action.ACTION_POWER_CONNECTED
+04-01 04:21:55.474  android.intent.action.ACTION_POWER_DISCONNECTED
+04-01 05:14:21.108  android.intent.action.ACTION_POWER_CONNECTED
+04-01 07:11:01.190  android.intent.action.ACTION_POWER_DISCONNECTED
+
+[SleepChargingLogBuffer]
+
+[BattInfoLogBuffer]
+03-28 20:02:48.159  mBatteryType:0 ,mBatteryCount:1
+03-28 20:02:51.161  Final IcAuthenticationResults:[false]
+03-28 20:02:51.162  [SS][BattInfo]QrData efsValue:GH43-05054A+DL1NB26DS+010775    
+03-28 20:02:51.171  [SS][BattInfo]FirstUseDateData efsValue:20260217    
+03-28 20:02:51.175  [SS][BattInfo]AsocData efsValue:81    
+03-28 20:02:51.331  [SS][BattInfo]AsocData efsValue:81    
+03-28 20:02:51.333  [SS][BattInfo]DischargeLevelData efsValue:120197    
+
+[BattActionChangedLogBuffer]
+04-01 08:21:38.372  Sending ACTION_BATTERY_CHANGED: level:91, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4153, temperature:304, online:1, charging_status:0, cycle_count:0, current_avg:-102, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3420188, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:31:01.692  Sending ACTION_BATTERY_CHANGED: level:90, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4143, temperature:303, online:1, charging_status:0, cycle_count:0, current_avg:-171, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3420188, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:44:47.243  Sending ACTION_BATTERY_CHANGED: level:90, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4143, temperature:292, online:1, charging_status:0, cycle_count:0, current_avg:-75, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3379026, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:46:21.387  Sending ACTION_BATTERY_CHANGED: level:89, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4120, temperature:287, online:1, charging_status:0, cycle_count:0, current_avg:-266, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3367800, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:48:22.011  Sending ACTION_BATTERY_CHANGED: level:89, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4020, temperature:288, online:1, charging_status:0, cycle_count:0, current_avg:-483, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3356574, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:48:52.178  Sending ACTION_BATTERY_CHANGED: level:89, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4121, temperature:290, online:1, charging_status:0, cycle_count:0, current_avg:-271, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3352832, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:52:23.280  Sending ACTION_BATTERY_CHANGED: level:88, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4104, temperature:296, online:1, charging_status:0, cycle_count:0, current_avg:-342, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3330380, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:57:24.818  Sending ACTION_BATTERY_CHANGED: level:88, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:3993, temperature:298, online:1, charging_status:0, cycle_count:0, current_avg:-514, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3296702, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:57:55.009  Sending ACTION_BATTERY_CHANGED: level:88, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4106, temperature:299, online:1, charging_status:0, cycle_count:0, current_avg:-210, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3292960, present:true, scale:100, technology:Li-ion, protection:0
+04-01 08:58:25.158  Sending ACTION_BATTERY_CHANGED: level:87, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4090, temperature:298, online:1, charging_status:0, cycle_count:0, current_avg:-307, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3292960, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:04:27.094  Sending ACTION_BATTERY_CHANGED: level:86, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4080, temperature:288, online:1, charging_status:0, cycle_count:0, current_avg:-419, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3255540, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:07:58.176  Sending ACTION_BATTERY_CHANGED: level:86, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:3988, temperature:290, online:1, charging_status:0, cycle_count:0, current_avg:-310, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3225604, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:08:28.345  Sending ACTION_BATTERY_CHANGED: level:86, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4050, temperature:292, online:1, charging_status:0, cycle_count:0, current_avg:-358, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3221862, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:08:58.494  Sending ACTION_BATTERY_CHANGED: level:85, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4027, temperature:293, online:1, charging_status:0, cycle_count:0, current_avg:-296, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3218120, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:09:58.811  Sending ACTION_BATTERY_CHANGED: level:85, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:3960, temperature:298, online:1, charging_status:0, cycle_count:0, current_avg:-350, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3210636, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:10:28.996  Sending ACTION_BATTERY_CHANGED: level:85, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4080, temperature:298, online:1, charging_status:0, cycle_count:0, current_avg:-371, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3206894, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:12:29.641  Sending ACTION_BATTERY_CHANGED: level:85, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:3974, temperature:306, online:1, charging_status:0, cycle_count:0, current_avg:-259, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3184442, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:12:59.827  Sending ACTION_BATTERY_CHANGED: level:85, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4072, temperature:305, online:1, charging_status:0, cycle_count:0, current_avg:-238, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3180700, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:13:29.988  Sending ACTION_BATTERY_CHANGED: level:84, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4070, temperature:305, online:1, charging_status:0, cycle_count:0, current_avg:-282, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3180700, present:true, scale:100, technology:Li-ion, protection:0
+04-01 09:18:31.562  Sending ACTION_BATTERY_CHANGED: level:83, status:3, health:2, remain:0, ac:false, usb:false, wireless:false, pogo:false, misc:0x30000, charge_type:0, charger_type:0, voltage:4051, temperature:307, online:1, charging_status:0, cycle_count:0, current_avg:-205, ps:false, hvc:false, current_event:0x40000000, mcc:0, mcv:0, cc:3143280, present:true, scale:100, technology:Li-ion, protection:0
+
+mBatteryChangedConditionCounts:[210, 175, 1, 1022, 204, 965, 377, 0, 0, 439, 212, 0, 419, 0, 0, 1, 625, 224, 0, 0, 0, 1]
+BatteryInfoBackUp
+  mSavedBatteryMaxTemp: 550
+  mSavedBatteryMaxCurrent: 4576
+  mSavedBatteryBsoh: 93
+
