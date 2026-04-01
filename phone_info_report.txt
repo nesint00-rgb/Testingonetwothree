@@ -1,0 +1,47 @@
+========================================
+  PHONE INFO REPORT
+  Wed Apr  1 08:57:31 CDT 2026
+========================================
+
+--- DEVICE & OS ---
+Brand: samsung
+Model: SM-G991U
+Device: o1q
+Manufacturer: samsung
+Android Version: 15
+SDK/API Level: 35
+Security Patch: 2026-01-01
+Custom ROM/UI: AP3A.240905.015.A2.G991USQSJHZB1
+
+--- MANUFACTURER UI/SKIN ---
+OneUI version: 70000
+MIUI version: 
+OxygenOS: 
+ColorOS: 
+HarmonyOS/EMUI: 
+
+--- BATTERY OPTIMIZATION (Claude app) ---
+
+--- BATTERY SAVER STATUS ---
+Battery saver on: cmd: Failure calling service settings: Failed transaction (2147483646)
+N/A
+Battery level: N/A
+
+--- SCREEN TIMEOUT ---
+Screen timeout (ms): cmd: Failure calling service settings: Failed transaction (2147483646)
+N/A
+
+--- INSTALLED PACKAGES (Claude/Anthropic) ---
+
+--- TERMUX TOOLS AVAILABLE ---
+termux-notification: NO
+termux-tts-speak: NO
+termux-wake-lock: NO
+
+--- TTS ENGINES INSTALLED ---
+
+========================================
+Report saved to phone_info_report.txt
+Run: cat ~/Testingonetwothree/phone_info_report.txt
+Or copy-paste the output above back to Claude
+========================================
