@@ -1,69 +1,81 @@
 #!/bin/bash
-# Phone Info Gathering Script
-# Collects device info to diagnose Claude app read-aloud + screen-off issue
+# Check battery optimization & background settings for Claude app
+echo "========================================"
+echo "  CLAUDE APP BATTERY SETTINGS CHECK"
+echo "  $(date)"
+echo "========================================"
 
-OUTPUT="phone_info_report.txt"
+OUTPUT="battery_check_report.txt"
 
-echo "========================================" | tee $OUTPUT
-echo "  PHONE INFO REPORT" | tee -a $OUTPUT
-echo "  $(date)" | tee -a $OUTPUT
-echo "========================================" | tee -a $OUTPUT
+# Find Claude app package name
+echo "" | tee $OUTPUT
+echo "--- FINDING CLAUDE APP PACKAGE ---" | tee -a $OUTPUT
+CLAUDE_PKG=$(pm list packages 2>/dev/null | grep -i "claude\|anthropic" | sed 's/package://')
+if [ -z "$CLAUDE_PKG" ]; then
+    echo "Could not find Claude package via pm. Trying dumpsys..." | tee -a $OUTPUT
+    CLAUDE_PKG=$(dumpsys package 2>/dev/null | grep -i "claude\|anthropic" | grep "Package \[" | head -1 | sed 's/.*\[//;s/\].*//')
+fi
+if [ -z "$CLAUDE_PKG" ]; then
+    echo "Trying common package names..." | tee -a $OUTPUT
+    for pkg in "com.anthropic.claude" "com.anthropic.claude.android" "ai.claude.android" "com.claude.android"; do
+        if pm path "$pkg" 2>/dev/null | grep -q "apk"; then
+            CLAUDE_PKG="$pkg"
+            break
+        fi
+    done
+fi
+echo "Claude package: ${CLAUDE_PKG:-NOT FOUND}" | tee -a $OUTPUT
+
+# FIX 1: Battery optimization status
+echo "" | tee -a $OUTPUT
+echo "--- FIX 1: BATTERY OPTIMIZATION ---" | tee -a $OUTPUT
+echo "(Whitelisted = unrestricted = good)" | tee -a $OUTPUT
 
 echo "" | tee -a $OUTPUT
-echo "--- DEVICE & OS ---" | tee -a $OUTPUT
-echo "Brand: $(getprop ro.product.brand 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Model: $(getprop ro.product.model 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Device: $(getprop ro.product.device 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Manufacturer: $(getprop ro.product.manufacturer 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Android Version: $(getprop ro.build.version.release 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "SDK/API Level: $(getprop ro.build.version.sdk 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Security Patch: $(getprop ro.build.version.security_patch 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Custom ROM/UI: $(getprop ro.build.display.id 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-
-# Detect manufacturer skin (Samsung OneUI, Xiaomi MIUI, etc.)
+echo "Deviceidle whitelist:" | tee -a $OUTPUT
+dumpsys deviceidle whitelist 2>/dev/null | tee -a $OUTPUT
 echo "" | tee -a $OUTPUT
-echo "--- MANUFACTURER UI/SKIN ---" | tee -a $OUTPUT
-echo "OneUI version: $(getprop ro.build.version.oneui 2>/dev/null || echo 'not Samsung/N/A')" | tee -a $OUTPUT
-echo "MIUI version: $(getprop ro.miui.ui.version.name 2>/dev/null || echo 'not Xiaomi/N/A')" | tee -a $OUTPUT
-echo "OxygenOS: $(getprop ro.oxygen.version 2>/dev/null || echo 'not OnePlus/N/A')" | tee -a $OUTPUT
-echo "ColorOS: $(getprop ro.build.version.oplusrom 2>/dev/null || echo 'not Oppo/N/A')" | tee -a $OUTPUT
-echo "HarmonyOS/EMUI: $(getprop ro.build.version.emui 2>/dev/null || echo 'not Huawei/N/A')" | tee -a $OUTPUT
 
-echo "" | tee -a $OUTPUT
-echo "--- BATTERY OPTIMIZATION (Claude app) ---" | tee -a $OUTPUT
-# Check if Claude is battery-optimized
-dumpsys deviceidle whitelist 2>/dev/null | grep -i "claude\|anthropic" | tee -a $OUTPUT || echo "(could not check - may need root or different method)" | tee -a $OUTPUT
-
-echo "" | tee -a $OUTPUT
-echo "--- BATTERY SAVER STATUS ---" | tee -a $OUTPUT
-echo "Battery saver on: $(settings get global low_power 2>/dev/null || echo 'N/A')" | tee -a $OUTPUT
-echo "Battery level: $(cat /sys/class/power_supply/battery/capacity 2>/dev/null || dumpsys battery 2>/dev/null | grep level || echo 'N/A')" | tee -a $OUTPUT
-
-echo "" | tee -a $OUTPUT
-echo "--- SCREEN TIMEOUT ---" | tee -a $OUTPUT
-TIMEOUT=$(settings get system screen_off_timeout 2>/dev/null || echo 'N/A')
-echo "Screen timeout (ms): $TIMEOUT" | tee -a $OUTPUT
-if [ "$TIMEOUT" != "N/A" ]; then
-    echo "Screen timeout (sec): $((TIMEOUT / 1000))" | tee -a $OUTPUT
+if [ -n "$CLAUDE_PKG" ]; then
+    if dumpsys deviceidle whitelist 2>/dev/null | grep -q "$CLAUDE_PKG"; then
+        echo ">> Claude IS whitelisted (NOT optimized) - GOOD" | tee -a $OUTPUT
+    else
+        echo ">> Claude is NOT whitelisted (still optimized) - NEEDS FIX" | tee -a $OUTPUT
+    fi
 fi
 
+# App standby bucket
 echo "" | tee -a $OUTPUT
-echo "--- INSTALLED PACKAGES (Claude/Anthropic) ---" | tee -a $OUTPUT
-pm list packages 2>/dev/null | grep -i "claude\|anthropic" | tee -a $OUTPUT || echo "(could not list packages)" | tee -a $OUTPUT
+echo "App standby bucket for Claude:" | tee -a $OUTPUT
+if [ -n "$CLAUDE_PKG" ]; then
+    am get-standby-bucket "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || echo "Could not check standby bucket" | tee -a $OUTPUT
+fi
+
+# FIX 3: Samsung background restrictions
+echo "" | tee -a $OUTPUT
+echo "--- FIX 3: SAMSUNG BACKGROUND RESTRICTIONS ---" | tee -a $OUTPUT
+
+if [ -n "$CLAUDE_PKG" ]; then
+    echo "Background restriction (appops) for $CLAUDE_PKG:" | tee -a $OUTPUT
+    cmd appops get "$CLAUDE_PKG" RUN_IN_BACKGROUND 2>/dev/null | tee -a $OUTPUT || echo "Could not check RUN_IN_BACKGROUND" | tee -a $OUTPUT
+    cmd appops get "$CLAUDE_PKG" RUN_ANY_IN_BACKGROUND 2>/dev/null | tee -a $OUTPUT || echo "Could not check RUN_ANY_IN_BACKGROUND" | tee -a $OUTPUT
+    echo "" | tee -a $OUTPUT
+
+    echo "Full appops for Claude:" | tee -a $OUTPUT
+    appops get "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || cmd appops get "$CLAUDE_PKG" 2>/dev/null | tee -a $OUTPUT || echo "Could not dump appops" | tee -a $OUTPUT
+    echo "" | tee -a $OUTPUT
+
+    echo "Package info (restrictions/background/standby):" | tee -a $OUTPUT
+    dumpsys package "$CLAUDE_PKG" 2>/dev/null | grep -iE "enabled|stopped|restrict|background|standby|bucket|exempt" | head -20 | tee -a $OUTPUT || echo "Could not check" | tee -a $OUTPUT
+fi
+
+# List all battery-restricted apps
+echo "" | tee -a $OUTPUT
+echo "All battery-restricted apps:" | tee -a $OUTPUT
+cmd appops query-op --op RUN_ANY_IN_BACKGROUND --mode ignore 2>/dev/null | tee -a $OUTPUT || echo "Could not query restricted apps" | tee -a $OUTPUT
 
 echo "" | tee -a $OUTPUT
-echo "--- TERMUX TOOLS AVAILABLE ---" | tee -a $OUTPUT
-echo "termux-notification: $(which termux-notification 2>/dev/null && echo 'YES' || echo 'NO')" | tee -a $OUTPUT
-echo "termux-tts-speak: $(which termux-tts-speak 2>/dev/null && echo 'YES' || echo 'NO')" | tee -a $OUTPUT
-echo "termux-wake-lock: $(which termux-wake-lock 2>/dev/null && echo 'YES' || echo 'NO')" | tee -a $OUTPUT
-
-echo "" | tee -a $OUTPUT
-echo "--- TTS ENGINES INSTALLED ---" | tee -a $OUTPUT
-pm list packages 2>/dev/null | grep -i "tts\|speech\|voice" | tee -a $OUTPUT || echo "(could not list)" | tee -a $OUTPUT
-
-echo "" | tee -a $OUTPUT
-echo "========================================" | tee -a $OUTPUT
-echo "Report saved to $OUTPUT" | tee -a $OUTPUT
-echo "Run: cat ~/Testingonetwothree/phone_info_report.txt" | tee -a $OUTPUT
-echo "Or copy-paste the output above back to Claude" | tee -a $OUTPUT
-echo "========================================" | tee -a $OUTPUT
+echo "========================================"
+echo "Report saved to $OUTPUT"
+echo "Push it: cd ~/Testingonetwothree && git add $OUTPUT && git commit -m 'battery report' && git push"
+echo "========================================"
