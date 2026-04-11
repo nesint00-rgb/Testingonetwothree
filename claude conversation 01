@@ -1,0 +1,194 @@
+# Claude's Art Studio — Research & Scene Element Planning Session
+**Date:** 2026-04-10
+
+---
+
+## Session Context
+
+Continuing from a previous session where we:
+- Implemented domain-warped clouds (integrated, committed)
+- Implemented cosine palettes (integrated, committed)
+- Shelved fog post-process as experimental
+- Wrote full iq exploration doc (`docs/iq-exploration.md`)
+- Cloned 3 procgen repos and wrote analysis report (`docs/procgen-repos-report.md`) with 12 proposed experiments across 4 phases
+
+---
+
+## Procgen Report — Quick Wins Proposed
+
+Phase 1 quick wins from the report (modify existing layers, minimal effort):
+1. Asymmetric cloud noise stretch (~5 min)
+2. Patchy grass via noise-threshold (~20 min)
+3. Depth-plane mountain darkening (~10 min)
+4. Complementary color harmony (~30 min)
+
+---
+
+## Pivoting to Deeper Research
+
+Rather than running those experiments, the goal shifted to finding more techniques like L-system trees — the gold standard for research that paid off quickly.
+
+### What Makes a Good Research Target
+
+**L-system trees (the gold standard):**
+- One well-defined algorithm → recognizable visual element appears immediately
+- The technique *is* the output. You run it, you see a tree. Done.
+- Fills a **capability gap** — we literally couldn't make trees before, now we can
+- Small code footprint, self-contained, no dependency on existing layers
+- The tuning is creative (branch angles, generation count) not salvage work
+
+**IQ exploration (valuable but different):**
+- Foundational math primitives that *improve* existing things
+- Domain warping makes clouds better. Cosine palettes make color selection faster. AO makes mountains deeper. But we already had clouds, colors, and mountains.
+- Required significant parameter tuning at 160x96 — fog took 4 attempts and got shelved, slope shading failed entirely
+- The wins are **subtle improvements**, not **new capabilities**
+
+**The filter:** Does this technique let us render something we currently can't? Not "does this make our mountains 15% better" but "we have no water / no buildings / no fire / no rivers — does this create one from scratch?"
+
+**Secondary filter:** Does it work at pixel scale? Techniques that need high resolution to look good are poor fits. Techniques that are *better* at low resolution are ideal.
+
+### Research Strategies
+
+1. **Technique-first search, not repo-first.** Search for specific named algorithms known to produce visual elements, then find implementations.
+2. **Search pixel art + procgen specifically.** General procgen repos target 3D or high-res.
+3. **Look at game jam entries and tools.** ProcJam, 7DRL, pixel art game jams produce small, self-contained implementations.
+4. **GitHub topic/tag search.** Repos tagged `procedural-generation` + `pixel-art`, filter by small size.
+5. **Prioritize Python/JS implementations.** Can read and adapt directly.
+
+### Top Technique Candidates (Pre-Research)
+
+1. **Wave Function Collapse** — tile-based scene assembly, could compose entire landscapes
+2. **Space Colonization algorithm** — even more organic trees/vines than L-systems
+3. **Grammar-based buildings** — procedural architecture the same way L-systems do trees
+4. **Poisson disk sampling** — instant upgrade to how we place objects in scenes
+
+---
+
+## Scene Composer — Current Inventory
+
+| Zone | Elements | Layer Files |
+|------|----------|-------------|
+| Sky | Gradient skies (4 presets), clouds (spirograph + domain-warped), stars, milky way, sun, moon | `sky.py`, `clouds.py`, `test_clouds.py`, `celestial.py` |
+| Background | Mountains (basic + AO), dunes | `mountains.py`, `test_mountain_ao.py`, `dunes.py` |
+| Ground | Grass, dirt, snow, cobblestone surfaces | `ground.py` |
+| Structures | Procedural buildings (3-tier), well | `buildings.py`, `well.py` |
+| Infrastructure | Cobblestone road (7 aging presets), branch paths | `road.py` |
+| Vegetation | L-system trees (5 presets), forest silhouettes (old generators) | `lsystem_tree.py` |
+| Effects | Fog (shelved), mood transforms | `test_fog.py`, `pixel_scene.py` |
+
+---
+
+## Scene Composer — Missing Elements (Big List)
+
+### Sky & Atmosphere
+- **Birds** — V-formations in distance, solitary birds closer up
+- **Rainbow** — arc across sky after rain
+- **Aurora borealis** — northern lights ribbon effect
+- **Lightning bolt** — branching bolt (L-system-like, actually)
+- **Shooting stars / comets** — streak with trail
+- **Rain** — falling streaks overlay
+- **Snow** — falling particle overlay
+
+### Background / Far Distance
+- **Foothills** — rolling low-frequency terrain between mountains and ground
+- **Distant treeline** — dark silhouette forest band at horizon
+- **Cliffs / bluffs** — vertical rock faces (different profile than mountains)
+- **Volcano** — mountain with smoke/glow at peak
+- **Castle / fortress silhouette** — distant structure on a hill
+
+### Water (we have zero)
+- **Lake** — still body with reflections of sky/mountains
+- **Ocean / sea** — with wave crests
+- **River / stream** — flowing through the scene, perspective-narrowing
+- **Waterfall** — vertical water dropping off a cliff edge
+- **Pond** — small foreground water body
+- **Fountain** — in a village square
+
+### Mid-ground Structures
+- **Bridge** — over river/gap
+- **Fence / stone wall** — property boundaries, pasture edges
+- **Windmill** — rotating blades (static snap)
+- **Church / chapel** — steeple with cross
+- **Tower / watchtower** — tall narrow structure
+- **Ruins / broken columns** — overgrown stone remnants
+- **Market stalls / tents** — village commerce
+- **Inn / tavern** — building variant with sign
+- **Gate / archway** — entrance to a village or castle
+
+### Ground Terrain Variation
+- **Flower patches** — clustered colored dots in grass (noise-threshold placement)
+- **Rocks / boulders** — scattered stone shapes
+- **Mushrooms** — small ground details
+- **Tall grass / reeds** — near water edges
+- **Puddles** — small reflective ground patches
+- **Crop rows** — parallel lines of farmland
+- **Garden plots** — organized plant patches near buildings
+- **Path / trail** — simpler than road, dirt track through grass
+
+### Vegetation (beyond trees)
+- **Bushes / hedges** — standalone shrubs, hedge rows
+- **Vines / ivy** — climbing up buildings or walls
+- **Cactus** — desert scenes
+- **Fallen logs** — horizontal trunk on ground
+- **Tree stumps** — cut trees
+- **Fruit** — colored dots on tree foliage
+- **Lily pads** — on water surface
+
+### Foreground Props
+- **Characters / figures** — simple pixel people (standing, walking)
+- **Animals** — sheep, cows, horses, cats, dogs, chickens
+- **Signpost** — wooden post with directional signs
+- **Barrel / crate** — storage near buildings
+- **Cart / wagon** — parked vehicle
+- **Torch / lantern** — light source on posts or walls
+- **Bench** — seating near paths
+- **Campfire** — fire with glow radius
+- **Gravestone** — cemetery groupings
+- **Statue / monument** — stone figure on pedestal
+- **Boat** — small rowboat on water edge
+
+### Lighting & Post-Process Effects
+- **God rays** — diagonal light shafts through clouds
+- **Firelight glow** — warm radial gradient from campfire/torch
+- **Lantern light pools** — localized warm patches on ground
+- **Shadow casting** — objects casting directional shadows
+- **Fireflies / particles** — floating dots in evening scenes
+- **Dust / pollen** — floating particles in sunbeams
+- **Mist banks** — low-lying horizontal fog patches (different from full fog)
+
+### Scene-Type Enablers (combinations that unlock whole new scene types)
+- **Beach scene** = ocean + sand ground + boat + seagulls
+- **Farm scene** = fence + crop rows + animals + barn building variant
+- **Cemetery** = gravestones + dead trees + mist + iron fence
+- **Port / dock** = water + wooden pier + boats + crates
+- **Forest clearing** = dense treeline + ground flowers + path + campfire
+- **Ruins** = broken columns + vines + overgrown ground + scattered stones
+- **Winter village** = snow ground + snow-capped buildings + bare trees + frozen pond
+
+---
+
+## Custom Slash Commands (Skills) in Claude Code
+
+Skills are just a `SKILL.md` file in `~/.claude/skills/<skill-name>/`.
+
+**Path:** `C:\Users\nesin\.claude\skills\remote-env\SKILL.md`
+
+**Format:**
+```yaml
+---
+name: remote-env
+description: Show remote environment status and connection info
+disable-model-invocation: true
+argument-hint: "[setup|status]"
+---
+
+Instructions to Claude go here...
+```
+
+**Key fields:**
+- `name` — becomes the `/slash-command`
+- `description` — shown in menu + auto-invoke trigger
+- `disable-model-invocation: true` — user-only trigger
+- `allowed-tools` — restrict which tools Claude can use
+
+No registration needed — auto-discovered from `~/.claude/skills/`.
