@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- resizes-content: shrink the layout viewport when the keyboard opens, so
+     100dvh follows it and the score bar stays above the keys -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#101219">
 <meta name="description" content="Rate 150 classic games 1–100, one at a time, and find your own top 10.">
 <title>Retro Gut Check</title>
@@ -174,8 +176,11 @@ button {
 .art .gen {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 16px;
   text-align: center;
   background:
@@ -189,6 +194,21 @@ button {
   line-height: 1.5;
   color: var(--muted);
   letter-spacing: .04em;
+}
+
+/* Says why there's no picture, so a blank card is never a mystery */
+.art .gen .why {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.art .gen .why::after {
+  content: ' · tap to retry';
+  opacity: .65;
 }
 
 .art .spin {
@@ -318,6 +338,29 @@ button {
 }
 
 .go:active { transform: translateY(1px); }
+
+/* Opting out of a game is a different gesture from scoring it, so it gets a
+   different treatment — dashed until chosen, solid once it sticks. */
+.np {
+  width: 100%;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  display: grid;
+  place-items: center;
+}
+
+.np.on {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.np:active { transform: translateY(1px); }
 
 .bar-foot {
   display: flex;
@@ -471,6 +514,13 @@ button {
 
 .score.none { color: #3D4358; font-size: 15px; }
 
+.score.np-mark {
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
 .res-foot {
   flex: none;
   border-top: 1px solid var(--line);
@@ -618,9 +668,10 @@ button {
 
       <ul class="how">
         <li><b>01</b><span>Games come at you grouped by console, then by genre — so you're comparing like with like.</span></li>
-        <li><b>02</b><span>Type a number, hit enter. That's the whole loop. Leave it blank to skip.</span></li>
-        <li><b>03</b><span>Nobody else's ranking is shown anywhere. The order you see means nothing.</span></li>
-        <li><b>04</b><span>At the end, sort by your scores to see your real top 10.</span></li>
+        <li><b>02</b><span>Type a number, hit enter. That's the whole loop. Blank enter skips without changing anything.</span></li>
+        <li><b>03</b><span>Never played it? One tap leaves it unranked and moves on — it won't pollute your list.</span></li>
+        <li><b>04</b><span>Nobody else's ranking is shown anywhere. The order you see means nothing.</span></li>
+        <li><b>05</b><span>At the end, sort by your scores to see your real top 10.</span></li>
       </ul>
 
       <div class="start-actions">
@@ -663,6 +714,7 @@ button {
                placeholder="Your score, 1–100" aria-label="Your score from 1 to 100">
         <button type="submit" class="go">Next</button>
       </form>
+      <button type="button" class="np" id="btnNeverPlayed" aria-pressed="false">Never played it</button>
       <div class="bar-foot">
         <button type="button" id="btnBack" disabled>← Back</button>
         <span class="hint" id="entryHint">1–100, then enter</span>
@@ -715,7 +767,10 @@ button {
   };
 
   const STORE = 'retroGutCheck.v1';
-  const IMGSTORE = 'retroGutCheck.img.v1';
+  /* v2: the v1 lookup cached a miss on any HTTP/network failure, so a phone
+     that loaded the first build can be holding "no image" for all 150 games.
+     Bumping the key throws that away instead of trusting it. */
+  const IMGSTORE = 'retroGutCheck.img.v2';
 
   /* ---------- build the running order ----------
      Console first, then genre, then alphabetical inside the genre.
@@ -765,7 +820,11 @@ button {
 
   /* ---------- state ---------- */
 
-  let state = { scores: {}, idx: 0 };
+  /* Three states per game, and they are genuinely different things:
+       scores[id] = 1..100   you played it and rated it
+       np[id]     = true     you've never played it — deliberately out
+       neither               not dealt with yet, still to come back to    */
+  let state = { scores: {}, np: {}, idx: 0 };
   let imgCache = {};
 
   try {
@@ -774,6 +833,7 @@ button {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         state.scores = parsed.scores && typeof parsed.scores === 'object' ? parsed.scores : {};
+        state.np = parsed.np && typeof parsed.np === 'object' ? parsed.np : {};
         state.idx = Number.isInteger(parsed.idx) ? Math.min(Math.max(parsed.idx, 0), TOTAL - 1) : 0;
       }
     }
@@ -782,6 +842,7 @@ button {
   try {
     const raw = localStorage.getItem(IMGSTORE);
     if (raw) imgCache = JSON.parse(raw) || {};
+    localStorage.removeItem('retroGutCheck.img.v1');   // drop the poisoned cache
   } catch (e) { imgCache = {}; }
 
   function save() {
@@ -793,6 +854,9 @@ button {
   }
 
   const ratedCount = () => Object.keys(state.scores).length;
+  const npCount = () => Object.keys(state.np).length;
+  const handledCount = () => ratedCount() + npCount();
+  const isHandled = id => state.scores[id] != null || state.np[id] === true;
 
   /* ---------- elements ---------- */
 
@@ -825,40 +889,111 @@ button {
   }
 
   /* ---------- images ----------
-     One small Wikipedia call per game, then cached in localStorage so
-     a second pass costs nothing. Blocked network, a missing article or
-     an article with no image all land in the same place: a generated
-     stand-in card. Never leaves the page broken. */
+     Cover art comes from Wikipedia at runtime. Three different endpoints get
+     tried in order, because they fail for different reasons: pageimages is
+     fastest but can skip a non-free lead image, the REST summary is served by
+     separate infrastructure, and the raw image list bypasses pageimages
+     entirely. Only a genuine "the article really has no picture" answer is
+     cached as a miss — a network or HTTP failure is never cached, so one bad
+     moment can't permanently blank a game. */
 
-  function wikiURL(title) {
-    return 'https://en.wikipedia.org/w/api.php'
-      + '?action=query&format=json&origin=*&redirects=1'
-      + '&prop=pageimages&piprop=thumbnail&pithumbsize=560'
-      + '&titles=' + encodeURIComponent(title);
+  const WIKI_API = 'https://en.wikipedia.org/w/api.php';
+  const enc = encodeURIComponent;
+
+  /* Why the last lookup produced nothing, so the stand-in card can say so
+     instead of leaving you guessing. */
+  const imgWhy = {};
+
+  async function getJSON(url) {
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function viaPageImages(title) {
+    const json = await getJSON(WIKI_API + '?action=query&format=json&origin=*&redirects=1'
+      + '&prop=pageimages&piprop=thumbnail&pithumbsize=560&titles=' + enc(title));
+    const pages = (json.query && json.query.pages) || {};
+    for (const key in pages) {
+      const thumb = pages[key].thumbnail;
+      if (thumb && thumb.source) return thumb.source;
+    }
+    return '';
+  }
+
+  async function viaSummary(title) {
+    const json = await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'
+      + enc(title.replace(/ /g, '_')));
+    return (json.thumbnail && json.thumbnail.source)
+      || (json.originalimage && json.originalimage.source)
+      || '';
+  }
+
+  /* Files the MediaWiki image list returns for almost every article — site
+     furniture, not the subject. */
+  const CHROME = /(commons-logo|wikimedia|wikipedia|wiki-?letter|ambox|question_book|edit-icon|padlock|symbol_|portal|folder_|magnify-clip|red_pencil|nuvola|crystal_|increase2?\.svg|decrease)/i;
+
+  async function viaImageList(title) {
+    const json = await getJSON(WIKI_API + '?action=query&format=json&origin=*&redirects=1'
+      + '&generator=images&gimlimit=20&prop=imageinfo&iiprop=url|mime&iiurlwidth=560'
+      + '&titles=' + enc(title));
+    const pages = (json.query && json.query.pages) || {};
+
+    /* prop=images comes back alphabetically, not in article order, so pick by
+       how much a filename looks like cover art for THIS game rather than
+       trusting position. */
+    const words = title.toLowerCase().replace(/\(.*?\)/g, '').match(/[a-z0-9]{4,}/g) || [];
+    let best = null, bestScore = -1;
+
+    for (const key in pages) {
+      const page = pages[key];
+      const info = page.imageinfo && page.imageinfo[0];
+      if (!info) continue;
+      const name = String(page.title || '');
+      if (CHROME.test(name)) continue;
+      if (info.mime && !/^image\/(jpeg|png|gif|webp)$/.test(info.mime)) continue;
+
+      const lower = name.toLowerCase();
+      let score = 0;
+      if (/\b(cover|box|boxart|case|packshot|front)\b/.test(lower)) score += 4;
+      words.forEach(w => { if (lower.includes(w)) score += 1; });
+      if (score > bestScore) { bestScore = score; best = info.thumburl || info.url; }
+    }
+    return bestScore > 0 ? best : '';
   }
 
   async function lookupImage(wiki) {
     if (Object.prototype.hasOwnProperty.call(imgCache, wiki)) return imgCache[wiki];
 
-    let src = '';
-    try {
-      const res = await fetch(wikiURL(wiki), { mode: 'cors' });
-      if (res.ok) {
-        const json = await res.json();
-        const pages = (json.query && json.query.pages) || {};
-        for (const key in pages) {
-          const thumb = pages[key].thumbnail;
-          if (thumb && thumb.source) { src = thumb.source; break; }
+    let sawNetworkFailure = false;
+    let lastError = '';
+
+    for (const step of [viaPageImages, viaSummary, viaImageList]) {
+      try {
+        const src = await step(wiki);
+        if (src) {
+          imgCache[wiki] = src;
+          saveImgCache();
+          delete imgWhy[wiki];
+          return src;
         }
+      } catch (e) {
+        sawNetworkFailure = true;
+        lastError = (e && e.message) ? e.message : 'blocked';
       }
-    } catch (e) {
-      /* offline, blocked, or CORS-refused — fall through to '' */
-      return null;  // null = unknown, so we retry later rather than caching a miss
     }
 
-    imgCache[wiki] = src;
+    if (sawNetworkFailure) {
+      /* Deliberately NOT cached: a transient failure must not blank this game
+         forever. It retries next time you land on it. */
+      imgWhy[wiki] = lastError === 'Failed to fetch' ? 'no connection' : lastError;
+      return null;
+    }
+
+    imgCache[wiki] = '';        // the article genuinely has no usable picture
     saveImgCache();
-    return src;
+    imgWhy[wiki] = 'no image on article';
+    return '';
   }
 
   function renderGenerated(item) {
@@ -867,6 +1002,15 @@ button {
     const span = document.createElement('span');
     span.textContent = item.sysShort + ' · ' + item.year;
     gen.appendChild(span);
+    /* A cached empty string can only mean one thing, so the note survives a
+       reload even though the reason map itself doesn't. */
+    const why = imgWhy[item.wiki] || (imgCache[item.wiki] === '' ? 'no image on article' : '');
+    if (why) {
+      const note = document.createElement('em');
+      note.className = 'why';
+      note.textContent = why;
+      gen.appendChild(note);
+    }
     return gen;
   }
 
@@ -914,6 +1058,17 @@ button {
     img.src = src;
   }
 
+  /* Tapping a stand-in card clears whatever we concluded last time and asks
+     again — useful when the first attempt hit a dead network. */
+  art.addEventListener('click', () => {
+    const item = ORDER[state.idx];
+    if (!item || art.querySelector('img')) return;
+    delete imgCache[item.wiki];
+    delete imgWhy[item.wiki];
+    saveImgCache();
+    paintArt(item);
+  });
+
   function prefetch(from) {
     for (let i = from; i < Math.min(from + 4, TOTAL); i++) {
       const item = ORDER[i];
@@ -938,13 +1093,15 @@ button {
     });
   }
 
+  /* The rail tracks how far through the pile you are, so a game you've
+     marked never-played counts as dealt with — it isn't work left to do. */
   function paintRail() {
     SYSTEMS.forEach(sys => {
       const list = GAMES[sys.id] || [];
-      const done = list.filter(g => state.scores[sys.id + '::' + g.t] != null).length;
+      const done = list.filter(g => isHandled(sys.id + '::' + g.t)).length;
       segEls[sys.id].style.width = (list.length ? (done / list.length) * 100 : 0) + '%';
     });
-    $('railCount').textContent = ratedCount() + ' / ' + TOTAL;
+    $('railCount').textContent = handledCount() + ' / ' + TOTAL;
   }
 
   /* ---------- rating view ---------- */
@@ -977,13 +1134,23 @@ button {
     prefetch(state.idx + 1);
 
     const existing = state.scores[item.id];
+    const never = state.np[item.id] === true;
+
     scoreInput.value = existing != null ? existing : '';
     scoreInput.classList.remove('bad');
+
+    const npBtn = $('btnNeverPlayed');
+    npBtn.classList.toggle('on', never);
+    npBtn.setAttribute('aria-pressed', never ? 'true' : 'false');
+    npBtn.textContent = never ? 'Never played — tap to undo' : 'Never played it';
 
     $('btnBack').disabled = state.idx === 0;
 
     const hint = $('entryHint');
-    if (existing != null) {
+    if (never) {
+      hint.textContent = 'left unranked';
+      hint.classList.add('done');
+    } else if (existing != null) {
       hint.textContent = 'scored ' + existing + ' — retype to change';
       hint.classList.add('done');
     } else {
@@ -1011,8 +1178,7 @@ button {
 
     const raw = scoreInput.value.trim();
 
-    if (raw === '') {          // blank = skip, leaves it unrated
-      delete state.scores[item.id];
+    if (raw === '') {          // blank = skip past, changing nothing
       advance();
       return;
     }
@@ -1029,6 +1195,24 @@ button {
     }
 
     state.scores[item.id] = n;
+    delete state.np[item.id];   // scoring it means you played it after all
+    advance();
+  });
+
+  $('btnNeverPlayed').addEventListener('click', () => {
+    const item = ORDER[state.idx];
+    if (!item) return;
+
+    if (state.np[item.id]) {    // undo, and stay put so you can score it
+      delete state.np[item.id];
+      save();
+      renderCurrent();
+      focusInput();
+      return;
+    }
+
+    state.np[item.id] = true;
+    delete state.scores[item.id];
     advance();
   });
 
@@ -1089,7 +1273,8 @@ button {
 
     const sc = document.createElement('div');
     sc.className = 'score' + (entry.score == null ? ' none' : '');
-    sc.textContent = entry.score == null ? '—' : entry.score;
+    if (entry.np) sc.classList.add('np-mark');
+    sc.textContent = entry.score == null ? (entry.np ? 'n/p' : '—') : entry.score;
 
     row.appendChild(rk);
     row.appendChild(main);
@@ -1121,26 +1306,36 @@ button {
     list.innerHTML = '';
 
     const done = ratedCount();
+    const never = npCount();
+    const left = TOTAL - done - never;
     const all = scored();
 
-    $('resSummary').textContent = done === 0
+    const bits = [];
+    if (done) bits.push(done + ' scored');
+    if (never) bits.push(never + ' never played');
+    bits.push(left ? left + ' to go' : 'nothing left');
+    $('resSummary').textContent = done === 0 && never === 0
       ? 'Nothing scored yet.'
-      : done + ' of ' + TOTAL + ' scored' + (done < TOTAL ? ' · ' + (TOTAL - done) + ' to go' : ' · complete');
+      : bits.join(' · ');
 
     if (resView === 'todo') {
-      const pending = ORDER.filter(item => state.scores[item.id] == null);
-      if (!pending.length) {
+      const pending = ORDER.filter(item => state.scores[item.id] == null && !state.np[item.id]);
+      const skipped = ORDER.filter(item => state.np[item.id]);
+
+      if (!pending.length && !skipped.length) {
         list.appendChild(emptyMsg('Every game has a score. Nothing left.'));
         return;
       }
-      let lastSys = null;
-      pending.forEach(item => {
-        if (item.sys !== lastSys) {
-          list.appendChild(label(item.sysName, ACCENT[item.sys]));
-          lastSys = item.sys;
-        }
-        list.appendChild(makeRow({ item: item, score: null }, null));
-      });
+
+      if (pending.length) {
+        list.appendChild(label('Still to rate — ' + pending.length));
+        pending.forEach(item => list.appendChild(makeRow({ item: item, score: null }, null)));
+      }
+
+      if (skipped.length) {
+        list.appendChild(label('Never played — ' + skipped.length));
+        skipped.forEach(item => list.appendChild(makeRow({ item: item, score: null, np: true }, null)));
+      }
       return;
     }
 
@@ -1192,23 +1387,28 @@ button {
 
   $('btnExport').addEventListener('click', () => {
     const rows = scored();
-    if (!rows.length) { toast('Nothing to export yet.'); return; }
+    const never = ORDER.filter(item => state.np[item.id]);
+    if (!rows.length && !never.length) { toast('Nothing to export yet.'); return; }
 
-    const lines = ['rank,score,title,system,genre,subgenre,year'];
+    const lines = ['rank,score,title,system,genre,subgenre,year,status'];
     rows.forEach((e, i) => {
       lines.push([
-        i + 1,
-        e.score,
-        csv(e.item.title),
-        csv(e.item.sysName),
-        csv(e.item.genre),
-        csv(e.item.sub),
-        e.item.year
+        i + 1, e.score, csv(e.item.title), csv(e.item.sysName),
+        csv(e.item.genre), csv(e.item.sub), e.item.year, 'scored'
+      ].join(','));
+    });
+    /* The never-played list is a backlog worth keeping, so it rides along
+       below the ranking rather than being dropped on the floor. */
+    never.forEach(item => {
+      lines.push([
+        '', '', csv(item.title), csv(item.sysName),
+        csv(item.genre), csv(item.sub), item.year, 'never played'
       ].join(','));
     });
 
     download('retro-gut-check.csv', lines.join('\n'), 'text/csv');
-    toast('Exported ' + rows.length + ' scored games.');
+    toast('Exported ' + rows.length + ' scored'
+      + (never.length ? ' + ' + never.length + ' never played.' : '.'));
   });
 
   function csv(v) {
@@ -1233,9 +1433,11 @@ button {
   }
 
   $('btnReset').addEventListener('click', () => {
-    if (!ratedCount()) { toast('Nothing to reset.'); return; }
-    if (!confirm('Delete all ' + ratedCount() + ' scores? This cannot be undone.')) return;
-    state = { scores: {}, idx: 0 };
+    if (!handledCount()) { toast('Nothing to reset.'); return; }
+    if (!confirm('Delete all ' + ratedCount() + ' scores'
+      + (npCount() ? ' and ' + npCount() + ' never-played marks' : '')
+      + '? This cannot be undone.')) return;
+    state = { scores: {}, np: {}, idx: 0 };
     save();
     renderResults();
     paintRail();
@@ -1267,9 +1469,9 @@ button {
 
   $('btnJumpResults').addEventListener('click', openResults);
 
-  if (ratedCount() > 0) {
+  if (handledCount() > 0) {
     $('btnResume').hidden = false;
-    $('resumeCount').textContent = ratedCount() + ' of ' + TOTAL + ' scored';
+    $('resumeCount').textContent = handledCount() + ' of ' + TOTAL + ' done';
     $('btnJumpResults').hidden = false;
     $('btnStart').textContent = 'Jump back to the first game';
     $('btnStart').classList.remove('primary');
